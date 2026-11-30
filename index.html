@@ -32,6 +32,9 @@ button{cursor:pointer}
 
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:980px;margin:0 auto;padding:18px 20px}
 .top button,.top .chip{white-space:nowrap}
+#dashbtn{display:inline-flex;align-items:center;gap:7px;flex-shrink:0}
+#dashbtn[hidden],#dashbtn svg{display:none}
+@media (max-width:700px){#dashbtn{padding:8px 10px}#dashbtn svg{display:block}#dashbtn span{display:none}.top .brand,.top #authbtn{flex-shrink:0}.top .acct{min-width:0}.top .chip{min-width:0;overflow:hidden}}
 @media (max-width:430px){.top{padding:14px 14px;gap:8px}.top .brand,.top #authbtn{flex-shrink:0}.top .acct{min-width:0;flex:0 1 auto}.top .chip{padding:6px 10px;gap:6px;flex:0 1 auto;min-width:0;overflow:hidden}.top .chip small{display:none}}
 .brand{display:inline-flex;align-items:center;gap:10px;font-family:var(--display);font-size:1.5rem;letter-spacing:.01em;background:none;border:0;padding:0}
 .logo{height:32px;width:auto;display:block}
@@ -226,7 +229,7 @@ select{background:var(--surface);border:1.5px solid var(--line);border-radius:va
 .tab{background:none;border:0;padding:8px 12px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
 .tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--ink)}
 .fld{display:block;font-weight:600;margin-bottom:14px}
-.fld input{display:block;width:100%;margin-top:6px;padding:11px 12px;border-radius:var(--r);border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:400}
+.fld input,.fld select,.fld textarea{display:block;width:100%;margin-top:6px;padding:11px 12px;border-radius:var(--r);border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:400}
 .err{color:var(--bad);min-height:1.4em;margin-bottom:10px;font-size:.95rem}
 .note{color:var(--muted);font-size:.9rem}
 .auth .primary,.auth .ghost{width:100%}
@@ -332,12 +335,37 @@ body.landing .top{position:absolute;top:0;left:0;right:0;max-width:none;margin:0
 .lp-cd{font-family:var(--display);font-size:clamp(2.6rem,9vw,5rem);letter-spacing:.06em;line-height:1;margin:10px 0 24px;font-variant-numeric:tabular-nums}
 .lp-foot{padding:28px 20px;text-align:center;color:var(--muted);font-size:.9rem;background:#fff}
 @media (max-width:620px){.lp-row{grid-template-columns:1fr;gap:4px}}
+
+/* administration */
+.adm{max-width:980px;margin:8px auto 0}
+.anav{display:flex;gap:4px;margin:0 0 16px;border-bottom:1px solid var(--line);overflow-x:auto;-webkit-overflow-scrolling:touch}
+.anav .tab{white-space:nowrap;flex:none}
+.atools{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin:0 0 12px}
+.abulk{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px;margin:0 0 8px;border:1px solid var(--you);border-radius:var(--r);background:color-mix(in srgb,var(--you) 8%,var(--surface))}
+.arow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.arow .nm{flex:1;min-width:0;overflow-wrap:anywhere}
+.arow .sub2{display:block;color:var(--muted);font-size:.85rem}
+.arow .abtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.arow input[type=checkbox]{width:18px;height:18px;flex:none;accent-color:var(--you)}
+@media (max-width:620px){.arow{flex-wrap:wrap}.arow .nm{flex-basis:100%}}
+.badge{display:inline-block;padding:1px 8px;border-radius:var(--r);font-size:.75rem;font-weight:700;border:1px solid var(--line);color:var(--muted)}
+.badge.live{color:var(--good);border-color:var(--good)}
+.badge.draft{color:var(--gold);border-color:var(--gold)}
+.badge.retired{color:var(--bad);border-color:var(--bad)}
+.modalbg{position:fixed;inset:0;z-index:100;background:rgba(11,31,75,.55);display:grid;place-items:center;padding:16px;overflow:auto}
+.modal{background:var(--surface);color:var(--ink);border-radius:var(--r);padding:22px;width:min(520px,100%);max-height:92vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.modal h2{font-family:var(--display);font-size:1.4rem;margin:0 0 10px}
+.primary.danger{background:linear-gradient(180deg,#E4572E,#B63A1A)}
+.annc{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 16px;border:1px solid var(--you);border-left-width:5px;background:#fff;color:var(--ink);border-radius:var(--r);margin:0 0 12px}
+.annc.warn{border-color:var(--opp)}
+.mbtn.off{opacity:.55;cursor:not-allowed}
+.qreport{display:block;margin:14px 0 0;font-size:.82rem}
 </style>
 </head>
 <body>
 <header class="top">
   <button class="brand" id="home" aria-label="Quizerion home"><img class="logo" src="data:image/png;base64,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" alt="" width="32" height="32"><span>Quizerion</span></button>
-  <div class="acct"><div class="chip" id="ratingChip" hidden></div><button class="ghost sm" id="authbtn">Log in</button></div>
+  <div class="acct"><button class="ghost sm" id="dashbtn" aria-label="Dashboard" title="Dashboard" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 9.5V21h14V9.5M10 21v-6h4v6"/></svg><span>Dashboard</span></button><div class="chip" id="ratingChip" hidden></div><button class="ghost sm" id="authbtn">Log in</button></div>
 </header>
 <main id="app"></main>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
@@ -971,6 +999,8 @@ async function signUp(name, pw){
 async function logIn(name, pw){
   needCrypto();
   const key = name.toLowerCase(), a = getAccounts()[key];
+  // New username: offer to create it. Not while the online service is down, when a real account could just be unreachable.
+  if(!a && !cloudFailed) throw Object.assign(new Error("Wrong username or password."), {askCreate:true});
   if(!a || (await hashPw(pw, unb64(a.salt))) !== a.hash) throw new Error("Wrong username or password.");
   session = {name:a.name, key};
   lsSet(SES_KEY, key);
@@ -1033,7 +1063,8 @@ function cloudErr(e){
 async function signUpCloud(email, pw, display){
   if(!USER_RE.test(display)) throw new Error("Use 3–20 letters, numbers or underscores for your display name.");
   let cred;
-  try{ cred = await fb.auth.createUserWithEmailAndPassword(email, pw); }catch(e){ throw new Error(cloudErr(e)); }
+  try{ cred = await fb.auth.createUserWithEmailAndPassword(email, pw); }
+  catch(e){ throw Object.assign(new Error(cloudErr(e)), {code:e && e.code}); }
   const carry = session && session.guest && (save.wins + save.losses + save.draws > 0);
   save = carry ? save : defaults();
   session = {name:display, uid:cred.user.uid};
@@ -1046,9 +1077,16 @@ async function signUpCloud(email, pw, display){
     throw new Error("Your account was created, but we couldn’t save your profile. Please log in and try again.");
   }
 }
+// Temporary public name for accounts made from the log in form. Never based on the email, because names are public.
+const tempName = () => "Player" + Math.floor(10000 + Math.random() * 90000);
 async function logInCloud(email, pw){
   let cred;
-  try{ cred = await fb.auth.signInWithEmailAndPassword(email, pw); }catch(e){ throw new Error(cloudErr(e)); }
+  try{ cred = await fb.auth.signInWithEmailAndPassword(email, pw); }
+  catch(e){
+    // Firebase gives the same error for an unknown email and a wrong password, so this only means the email might be new.
+    const maybeNew = /user-not-found|invalid-credential|invalid-login/.test((e && e.code) || "");
+    throw Object.assign(new Error(cloudErr(e)), {askCreate:maybeNew});
+  }
   const rec = await cloudLoad(cred.user.uid);
   session = {name: rec ? rec.name : (cred.user.displayName || "Player"), uid:cred.user.uid};
   save = rec ? rec.save : defaults();
@@ -1063,6 +1101,7 @@ function shuffle(a){ a = a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.
 function updateChip(){
   if(document.body) document.body.classList.remove("landing");
   const chip = $("ratingChip"), btn = $("authbtn");
+  $("dashbtn").hidden = !session;
   if(!session){ chip.hidden = true; btn.textContent = "Log in"; btn.onclick = () => showAuth("login"); return; }
   chip.hidden = false;
   chip.onclick = () => { if(leaveOk()) showProfile(); };
@@ -1198,22 +1237,104 @@ function showAuth(mode){
     const err = $("autherr"), btn = $("submit");
     err.textContent = "";
     const name = $("u").value.trim(), pw = $("p").value;
+    if(!name){ err.textContent = CLOUD ? "Enter your email." : "Enter your username."; $("u").focus(); return; }
+    if(!pw){ err.textContent = "Enter your password."; $("p").focus(); return; }
     btn.disabled = true;
     try{
       if(CLOUD){ if(su) await signUpCloud(name, pw, $("dn").value.trim()); else await logInCloud(name, pw); }
       else { if(su) await signUp(name, pw); else await logIn(name, pw); }
       authDraft = {u:"", p:"", dn:""};
       showDash();
+      if(su) showToast(`New account created. Welcome, ${session.name}!`, [], 7000);
     }catch(ex){
       btn.disabled = false; saveDraft();
+      if(!su && ex.askCreate) return showAskCreate(name, pw);
       const msg = esc(ex.message), link = t => ` <button type="button" class="linkbtn" id="alt" style="margin:0">${t}</button>`;
-      if(!su && /^Wrong/.test(ex.message)) err.innerHTML = msg + link("New here? Create an account with these details");
+      if(!su && /^Wrong username/.test(ex.message)) err.innerHTML = msg + link("New here? Create an account with these details");
       else if(su && /already has an account|taken/.test(ex.message)) err.innerHTML = msg + link("Log in with these details");
       else err.textContent = ex.message;
       if($("alt")) $("alt").onclick = () => showAuth(su ? "login" : "signup");
     }
   };
   $("u").focus();
+}
+
+// Shown when a log in fails and the account may not exist. Nothing is created unless they choose to.
+function showAskCreate(id, pw){
+  clearTimers(); D = null; updateChip();
+  app.innerHTML = `
+  <section class="panel auth">
+    <h1>Want to create a new account?</h1>
+    <p class="sub" style="overflow-wrap:anywhere">${CLOUD
+      ? `We couldn’t log you in as ${esc(id)}. Either the password is wrong, or there’s no account with that email. If you already have an account, go back and try again.`
+      : `There’s no account called ${esc(id)} in this browser.`}</p>
+    <div class="err" id="askerr" role="alert"></div>
+    <div style="display:grid;gap:10px">
+      <button class="ghost" id="askyes">Create a new account</button>
+      <button class="primary" id="askno">No, go back</button>
+    </div>
+  </section>`;
+  const yes = $("askyes"), no = $("askno"), err = $("askerr");
+  const back = msg => { showAuth("login"); if(msg && $("autherr")) $("autherr").textContent = msg; };   // the form keeps what they typed
+  no.onclick = () => back();
+  yes.onclick = async () => {
+    err.textContent = "";
+    yes.disabled = no.disabled = true;
+    try{
+      if(CLOUD) await signUpCloud(id, pw, tempName()); else await signUp(id, pw);
+    }catch(ex){
+      // Firebase refuses to create a second account for an email, so an existing account is never touched.
+      if(ex.code === "auth/email-already-in-use") return back("That email already has an account, so the password is wrong. Try again, or use “Forgot password?”.");
+      if(ex.code === "auth/weak-password") return back("To create an account, use a password with at least 6 characters.");
+      err.textContent = ex.message;
+      yes.disabled = no.disabled = false;
+      return;
+    }
+    authDraft = {u:"", p:"", dn:""};
+    if(CLOUD) return showNewAccount(id);   // they still need to choose a name
+    showDash();
+    showToast(`New account created. Welcome, ${session.name}!`, [], 7000);
+  };
+  no.focus();
+}
+// Shown after creating an account from the log in form. The account already exists; this only replaces its temporary name.
+function showNewAccount(email){
+  clearTimers(); D = null; updateChip();
+  const me = session;
+  app.innerHTML = `
+  <section class="panel auth">
+    <h1>New account created</h1>
+    <p class="sub">Welcome to Quizerion! Your new account uses ${esc(email)}. Choose the name other players will see.</p>
+    <form id="nameform" novalidate>
+      <label class="fld">Display name<input id="newname" autocomplete="nickname" maxlength="20" placeholder="${esc(me.name)}" required></label>
+      <div class="err" id="nameerr" role="alert"></div>
+      <button class="primary" type="submit" id="namesave">Save and continue</button>
+    </form>
+    <div class="or"><button class="ghost" id="nameskip">Continue as ${esc(me.name)}</button></div>
+    <p class="note">Already had an account? Check the email above for typos. If it’s wrong, <button type="button" class="linkbtn" id="namewrong" style="margin:0">log out and try again</button>.</p>
+  </section>`;
+  $("nameskip").onclick = showDash;
+  $("namewrong").onclick = () => { doLogout(); showAuth("login"); };
+  $("nameform").onsubmit = async e => {
+    e.preventDefault();
+    const err = $("nameerr"), btn = $("namesave"), name = $("newname").value.trim(), old = me.name;
+    err.textContent = "";
+    if(!USER_RE.test(name)){ err.textContent = "Use 3–20 letters, numbers or underscores for your display name."; return; }
+    btn.disabled = $("nameskip").disabled = $("namewrong").disabled = true;
+    me.name = name;
+    try{ await cloudSaveStrict(); }
+    catch(ex){
+      console.error(ex);
+      me.name = old; err.textContent = cloudErr(ex);
+      btn.disabled = false;
+      if($("nameskip")) $("nameskip").disabled = $("namewrong").disabled = false;
+      return;
+    }
+    try{ const u = fb.auth.currentUser; if(u && u.uid === me.uid) await u.updateProfile({displayName:name}); }catch(ex){}
+    boardCache = null;
+    if(session === me && $("nameform")){ showDash(); showToast(`You’re all set, ${name}!`, [], 5000); }   // unless they already left this screen
+  };
+  $("newname").focus();
 }
 
 /* ---------------- Dashboard ---------------- */
@@ -1232,11 +1353,13 @@ async function getBoard(){
       let raw;
       if(boardCache && boardCache.uid === session.uid && Date.now() - boardCache.t < 180000) raw = boardCache.raw;
       else{
-        const snap = await Promise.race([
-          fb.fs.collection("players").orderBy("rating","desc").limit(25).get(),
+        const [snap, hs] = await Promise.race([
+          Promise.all([fb.fs.collection("players").orderBy("rating","desc").limit(40).get(),
+            fb.fs.collection("lbHidden").where("hidden","==",true).limit(100).get().catch(() => ({docs:[]}))]),   // players a moderator left off the board
           new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 8000))
         ]);
-        raw = snap.docs.map(d => ({id:d.id, name:d.data().name || "Player", rating:d.data().rating || 0}));
+        const hid = new Set(hs.docs.map(d => d.id));
+        raw = snap.docs.filter(d => !hid.has(d.id)).slice(0, 25).map(d => ({id:d.id, name:d.data().name || "Player", rating:d.data().rating || 0}));
         boardCache = {t:Date.now(), uid:session.uid, raw};
       }
       const rows = raw.map(r => { const you = !!session.uid && r.id === session.uid; return {name:r.name, rating:you ? save.rating : r.rating, you}; });
@@ -1282,6 +1405,7 @@ function showDash(){
         <button class="mbtn" id="m-friends"><b>Friends<span class="dot" id="fbadge" hidden></span></b><span>Add friends and challenge them to a 1v1</span></button>
         <button class="mbtn" id="m-quiz"><b>Create a quiz</b><span>Make your own game and see who plays it</span></button>
         <button class="mbtn" id="m-board"><b>Leaderboard</b><span>See where you rank</span></button>
+        <button class="mbtn" id="m-admin" hidden><b>Administration</b><span>Questions, quizzes, reports and site settings</span></button>
         <p class="note" id="onnote" role="status" style="margin:0"></p>
       </nav>
       <section class="panel" aria-label="Practice against bots">
@@ -1325,6 +1449,9 @@ function showDash(){
   $("m-friends").onclick = () => onlineGate(showFriends);
   $("m-quiz").onclick = () => onlineGate(showQuizHub);
   $("m-prof").onclick = showProfile;
+  $("m-admin").onclick = () => showAdmin();
+  if(CLOUD && fb && session.uid) adminCheck().then(a => { const b = $("m-admin"); if(b) b.hidden = !a; });
+  dashExtras();
   if(!CLOUD){
     // No online service configured: hide the buttons that can only show "not set up", and lead with what works.
     ["m-online","m-friend","m-2v2","m-party","m-friends","m-quiz"].forEach(id => $(id).hidden = true);
@@ -1761,7 +1888,9 @@ const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const makeCode = () => Array.from({length:6}, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join("");
 const hueOf = s => [...s].reduce((a,c) => a + c.charCodeAt(0), 0) * 37 % 360;
 const errText = e => e && e.code === "permission-denied"
-  ? "The server refused the request. The Firestore rules may be missing the matches section."
+  ? (maintOn() ? "Online games are paused for maintenance. Please try again later."
+    : FEATURES.some(([k]) => !featOn(k)) ? "That feature may be switched off right now. Please try again later."
+    : "The server refused the request. The Firestore rules may be missing the matches section.")
   : e && e.code === "resource-exhausted"
   ? "Online features are very busy right now (the daily limit has been reached). Please try again later."
   : "Something went wrong. Check your connection and try again.";
@@ -1786,27 +1915,41 @@ function cloudNote(){
 function onlineGate(next){
   if(!(CLOUD && fb)){ $("onnote").textContent = cloudNote(); return; }
   if(!session || !session.uid){ showAuth("login"); return; }
+  const f = FEAT_OF.get(next);
+  if(f && featBlocked(f)){
+    showNotice(maintOn() && GAME_FEATS.has(f) ? "Paused for maintenance" : "Not available right now",
+      maintOn() && GAME_FEATS.has(f) ? "New online games are paused for a short while." + (CFG.maintenance.message ? " " + CFG.maintenance.message : "") + " You can still play solo, against bots, or play a community quiz." : "This feature is switched off right now. Please try again later.");
+    return;
+  }
   next();
 }
 
 function newMatchData(quick, code){
   const n = Math.min(ROUNDS, QUESTIONS.length);
-  const qids = shuffle(QUESTIONS.map((_, i) => i)).slice(0, n);
-  const perm = qids.map(i => shuffle(QUESTIONS[i].options.map((_, j) => j)).join(""));
+  // the match carries its own copy of the questions, so both players see the same ones even if their banks differ
+  const cq = shuffle(QUESTIONS.slice()).slice(0, n).map(qSnap), qids = cq.map((_, k) => k);
+  const perm = cq.map(q => shuffle(q.options.map((_, j) => j)).join(""));
   return {status:"waiting", quick, code, createdMs:Date.now(), seen:Date.now(),
-    host:{uid:session.uid, name:session.name, rating:save.rating}, guest:null, qids, perm, answers:{}};
+    host:{uid:session.uid, name:session.name, rating:save.rating}, guest:null, qids, perm, cq, answers:{}};
 }
 
-async function claim(ref){
+// ownRef: our own waiting match, if we have one. Joining someone else and deleting ours is one atomic step, so two
+// waiting players can't join each other at once, and nobody can join a match whose host is moving to another.
+async function claim(ref, ownRef){
   const me = {uid:session.uid, name:session.name, rating:save.rating};
   return fb.fs.runTransaction(async tx => {
     const s = await tx.get(ref);
+    if(ownRef){
+      const own = await tx.get(ownRef);
+      if(!own.exists || own.data().status !== "waiting" || own.data().guest) throw new Error("matched");   // cancelled, or someone joined us
+    }
     if(!s.exists) throw new Error("gone");
     const d = s.data();
     if(d.status !== "waiting" || d.guest) throw new Error("taken");
     if(d.host.uid === session.uid) throw new Error("own");
     if(d.quick && Date.now() - (d.seen || 0) > 30000) throw new Error("stale");   // host is gone
     tx.update(ref, {guest:me, status:"playing"});
+    if(ownRef) tx.delete(ownRef);
     return Object.assign({}, d, {guest:me, status:"playing"});
   });
 }
@@ -1814,7 +1957,7 @@ async function claim(ref){
 function cancelWaiting(){
   const q = Q; if(!q) return; Q = null;
   if(q.unsub) q.unsub();
-  clearInterval(q.timer); clearInterval(q.beat);
+  clearInterval(q.timer); clearInterval(q.beat); clearInterval(q.scan);
   if(q.ref) q.ref.delete().catch(() => {});
 }
 
@@ -1845,7 +1988,7 @@ function showWaiting(){
     <h1>${q.quick ? "Finding an opponent" : q.invite ? "Challenge sent" : "Waiting for your friend"}</h1>
     ${q.invite ? `<p class="sub">Waiting for ${esc(q.inviteName)} to accept. They need to have Quizerion open.</p>`
       : q.quick
-      ? `<p class="sub" id="wmsg">Looking for someone near your rating.</p>`
+      ? `<p class="sub" id="wmsg" role="status">Looking for someone near your rating.</p>`
       : `<p class="sub">Send this code to your friend. They can enter it under Challenge a friend.</p><div class="code" aria-label="Room code">${esc(q.code)}</div>`}
     <p class="note" id="wt" role="status"></p>
     <div class="actions" style="justify-content:flex-start;margin-top:14px">
@@ -1860,8 +2003,13 @@ function showWaiting(){
     if(Q !== q){ clearInterval(q.timer); return; }
     const s = Math.floor((Date.now() - q.t0) / 1000);
     if($("wt")) $("wt").textContent = `Waiting ${s}s`;
-    if(q.quick && s === 30 && $("wbot")){ $("wbot").hidden = false; $("wmsg").textContent = "No one has joined yet. Keep waiting or play a bot."; }
-    if(q.quick && s >= 60){ cancelWaiting(); showNoOne(false); }
+    if(q.quick && s >= QUICK_MAX_S){ cancelWaiting(); showNoOne(false); return; }
+    if(q.quick && s >= 30 && $("wbot")){   // >= rather than ===, because a background tab can skip seconds
+      const msg = s >= 60 ? "Please stand by. This is taking longer than usual, but we’re still looking for an opponent. You can keep waiting or play a bot."
+        : "No one has joined yet. Keep waiting or play a bot.";
+      $("wbot").hidden = false;
+      if($("wmsg").textContent !== msg) $("wmsg").textContent = msg;
+    }
     if(!q.quick && !q.invite && s >= 600){ cancelWaiting(); showNoOne(true); }
     if(q.invite && s >= 120){ cancelWaiting(); showNotice("No answer", `${q.inviteName} didn't respond to your challenge.`); }
   }, 1000);
@@ -1885,16 +2033,17 @@ async function hostMatch(q){
     if(Q === q && d && d.status === "playing" && d.guest){
       Q = null;
       if(q.unsub) q.unsub();
-      clearInterval(q.timer); clearInterval(q.beat);
+      clearInterval(q.timer); clearInterval(q.beat); clearInterval(q.scan);
       startOnline(ref, "host", d);
     }
   });
 }
 
-async function startQuick(){
-  clearTimers(); D = null;
-  const q = Q = {quick:true, code:"", ref:null, t0:Date.now(), unsub:null, timer:null};
-  showWaiting();
+const QUICK_SCAN_MS = 5000, QUICK_MAX_S = 240;   // look every 5s, give up after 4 minutes (same as 2v2)
+// Looks for an open quick match and joins the closest rating. Returns true if it joined one.
+async function quickScan(q){
+  if(Q !== q || q.scanning) return false;
+  q.scanning = true;
   try{
     // Freshness is part of the query, so abandoned matches can never crowd out live ones. Single-field range: no extra index.
     const snap = await fb.fs.collection("matches").where("seen",">",Date.now() - 30000).limit(30).get();
@@ -1903,16 +2052,42 @@ async function startQuick(){
       .filter(d => { const x = d.data(); return x.status === "waiting" && x.quick === true && !x.guest && x.host && x.host.uid !== session.uid && now - (x.seen || 0) < 30000; })
       .sort((a,b) => Math.abs(a.data().host.rating - save.rating) - Math.abs(b.data().host.rating - save.rating));
     for(const c of cands){
-      if(Q !== q) return;
-      try{
-        const m = await claim(c.ref);
-        if(Q !== q) return;
-        Q = null; clearInterval(q.timer);
-        return startOnline(c.ref, "guest", m);
-      }catch(e){ /* someone else got it, try the next */ }
+      if(Q !== q) return false;
+      let m;
+      try{ m = await claim(c.ref, q.ref); }
+      catch(e){
+        if(e.message === "matched") return false;   // our own match was taken or cancelled; its listener handles the rest
+        continue;                                   // someone else got this one, try the next
+      }
+      if(Q !== q){   // cancelled while joining: tell the other player instead of leaving them waiting
+        c.ref.update({forfeit:"guest"}).catch(() => {});
+        return false;
+      }
+      Q = null;
+      if(q.unsub) q.unsub();
+      clearInterval(q.timer); clearInterval(q.beat); clearInterval(q.scan);
+      startOnline(c.ref, "guest", m);
+      return true;
     }
-    if(Q !== q) return;
+    return false;
+  }finally{ q.scanning = false; }
+}
+
+async function startQuick(){
+  clearTimers(); D = null;
+  const q = Q = {quick:true, code:"", ref:null, t0:Date.now(), unsub:null, timer:null};
+  showWaiting();
+  try{
+    if(await quickScan(q) || Q !== q) return;
     await hostMatch(q);
+    if(Q !== q) return;
+    // Keep looking while we wait: two players who started together each found nothing and are both hosting.
+    const rescan = () => {
+      if(Q !== q){ clearInterval(q.scan); return; }
+      quickScan(q).catch(e => console.warn("quick match", e));   // a failed look is retried on the next one
+    };
+    q.scan = setInterval(rescan, QUICK_SCAN_MS);
+    rescan();
   }catch(e){
     console.error(e);
     if(Q === q) cancelWaiting();
@@ -1966,7 +2141,7 @@ function startOnline(ref, me, m){
   clearTimers(); D = null;
   const opp = me === "host" ? "guest" : "host";
   const qs = m.qids.map((qi, k) => {
-    const q = QUESTIONS[qi], order = m.perm[k].split("").map(Number);
+    const q = (m.cq || QUESTIONS)[qi], order = m.perm[k].split("").map(Number);
     return {q, opts: order.map(j => ({t:q.options[j], c:j === q.answer}))};
   });
   const o = O = {ref, me, opp, m, qs, k:0, hp:{you:START_HP, opp:START_HP}, oppName:m[opp].name, oppRating:m[opp].rating,
@@ -2425,16 +2600,14 @@ function showParty(){
 
 async function createParty(n, cat, mode){
   const src = fieldPool(cat);
-  const qids = shuffle(src.map((_, i) => i)).slice(0, Math.min(n, src.length));
-  if(!qids.length) throw new Error("none");
-  const perm = qids.map(i => shuffle(src[i].options.map((_, j) => j)).join(""));
+  const pick = shuffle(src.map((_, i) => i)).slice(0, Math.min(n, src.length));
+  if(!pick.length) throw new Error("none");
+  const cq = pick.map(i => qSnap(src[i])), qids = cq.map((_, k) => k);   // the party carries its questions
+  const perm = cq.map(q => shuffle(q.options.map((_, j) => j)).join(""));
   const ref = fb.fs.collection("parties").doc();
   const data = {hostUid:session.uid, hostName:session.name, code:makeCode(), phase:"lobby", cur:0, createdMs:Date.now(),
-    settings:{n:qids.length, cat:isQuizKey(cat) ? fieldLabel(cat) : cat}, mode:mode || "ffa", qids, perm};
-  if(isQuizKey(cat)){   // a community quiz travels inside the party so every player gets the same questions
-    data.quizId = cat.slice(5);
-    data.cq = src.map(q => ({q:q.q, options:q.options, answer:q.answer, category:q.category}));
-  }
+    settings:{n:qids.length, cat:isQuizKey(cat) ? fieldLabel(cat) : cat}, mode:mode || "ffa", qids, perm, cq};
+  if(isQuizKey(cat)) data.quizId = cat.slice(5);
   await ref.set(data);
   await ref.collection("players").doc(session.uid).set({name:session.name, joined:Date.now()});
   enterParty(ref, true);
@@ -3317,6 +3490,1250 @@ async function saveResultImage(d){
   }catch(e){ console.error(e); flashShare("Couldn't make the image."); }
 }
 
+/* ---------------- Administration: core ---------------- */
+// Data (all enforced by firestore.rules, not by this page):
+//   admins/{uid}            {role: owner | moderator | editor}. Added by hand in the Firebase console. No role = owner.
+//   adminLog/{id}           one entry per admin change, written in the same request as the change. Never edited or deleted.
+//   questionBank/main       {qs, hidden, catMap, ver, updatedMs, updatedBy, updatedByName, logId}
+//   questionBank/prev       a copy of main from before the last save, for "Undo last save"
+//   siteConfig/main         {announcement, maintenance, features, ver, ...}
+//   reports, warnings, playerNotes, restrictions, lbHidden, quizzes/{id}.hidden|featured   (see the tabs below)
+// Questions written by admins are added after the built-in ones. Games carry their own copy of the questions they
+// use (cq), so edits never change a game in progress.
+const BUILTIN = QUESTIONS.slice();   // the original questions, never modified
+const qNorm = s => String(s || "").toLowerCase().replace(/[‘’]/g, "'").replace(/[^a-z0-9]+/g, " ").trim();
+function qHash(s){ let h = 2166136261; const t = qNorm(s); for(let i = 0; i < t.length; i++){ h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
+const BUILTIN_ID = BUILTIN.map(q => "b" + qHash(q.q));   // a stable id for each built-in question
+const QB_KEY = "quizevo.qbank", QB_MAX_BYTES = 900000, QB_IMPORT_MAX = 500, QB_PAGE = 100, QB_MIN_LIVE = 20;
+const QB_ST = {live:"Live", draft:"Draft", retired:"Retired"};
+let QB = {qs:[], ver:0, hidden:[], catMap:{}, updatedMs:0, updatedByName:"", logId:""};
+const qSnap = q => ({q:q.q, options:q.options.slice(), answer:q.answer, category:q.category});
+const mapCat = c => (QB.catMap && QB.catMap[c]) || c;
+const qbId = () => "q" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const tms = t => t && t.toMillis ? t.toMillis() : (+t || 0);
+const SVTS = () => firebase.firestore.FieldValue.serverTimestamp();
+
+function qbBad(x){
+  if(!x || typeof x !== "object") return "Not a question.";
+  if(typeof x.q !== "string" || x.q.trim().length < 10) return "The question needs at least 10 characters.";
+  if(x.q.length > 400) return "The question can be at most 400 characters.";
+  if(!Array.isArray(x.options) || x.options.length !== 4) return "A question needs exactly 4 answers.";
+  if(x.options.some(o => typeof o !== "string" || !o.trim() || o.length > 120)) return "Every answer needs text, at most 120 characters.";
+  if(new Set(x.options.map(qNorm)).size !== 4) return "The 4 answers must all be different.";
+  if(!Number.isInteger(x.answer) || x.answer < 0 || x.answer > 3) return "Mark the correct answer.";
+  if(typeof x.category !== "string" || !x.category.trim() || x.category.length > 40) return "Pick a field, at most 40 characters.";
+  return "";
+}
+// "built-in" or "bank" when the same question text already exists, otherwise "".
+function qbDup(text, list, exceptId){
+  const n = qNorm(text);
+  if(BUILTIN.some(q => qNorm(q.q) === n)) return "built-in";
+  return list.some(x => x.id !== exceptId && qNorm(x.q) === n) ? "bank" : "";
+}
+function qbApply(bank){
+  const b = bank && typeof bank === "object" ? bank : {};
+  const qs = Array.isArray(b.qs) ? b.qs.filter(x => x && typeof x.id === "string" && !qbBad(x)) : [];
+  const hidden = Array.isArray(b.hidden) ? b.hidden.filter(x => typeof x === "string") : [];
+  const catMap = {};
+  if(b.catMap && typeof b.catMap === "object") Object.keys(b.catMap).forEach(k => { if(typeof b.catMap[k] === "string" && b.catMap[k]) catMap[k] = b.catMap[k]; });
+  QB = {qs, ver:b.ver | 0, hidden, catMap, updatedMs:tms(b.updatedMs), updatedByName:String(b.updatedByName || ""), logId:String(b.logId || "")};
+  qbRebuild();
+}
+// QUESTIONS (what the games use) = visible built-in questions + live bank questions, with field renames applied.
+function qbRebuild(){
+  const hid = new Set(QB.hidden);
+  let out = [];
+  BUILTIN.forEach((q, i) => { if(!hid.has(BUILTIN_ID[i])) out.push(Object.assign({}, q, {category:mapCat(q.category)})); });
+  QB.qs.forEach(x => { if(x.status === "live") out.push({q:x.q, options:x.options.slice(), answer:x.answer, category:mapCat(x.category)}); });
+  if(out.length < QB_MIN_LIVE) out = BUILTIN.map(q => Object.assign({}, q, {category:mapCat(q.category)}));   // never leave the games with too few questions
+  QUESTIONS.length = 0;
+  out.forEach(q => QUESTIONS.push(q));
+}
+function qbStore(){ lsSet(QB_KEY, JSON.stringify({qs:QB.qs, ver:QB.ver, hidden:QB.hidden, catMap:QB.catMap, updatedMs:QB.updatedMs, updatedByName:QB.updatedByName, logId:QB.logId})); }
+try{ qbApply(JSON.parse(lsGet(QB_KEY) || "null")); }catch(e){}
+
+let QB_T = 0;
+async function qbLoad(force){
+  if(!(CLOUD && fb)) return;
+  if(!force && Date.now() - QB_T < 60000) return;
+  try{
+    const snap = await Promise.race([fcol("questionBank").doc("main").get(),
+      new Promise((_, no) => setTimeout(() => no(new Error("timeout")), 8000))]);
+    qbApply(snap.exists ? snap.data() : null); qbStore(); QB_T = Date.now();
+  }catch(e){ console.warn("question bank", e); }   // keep the cached or built-in questions
+}
+
+/* ----- who is an admin ----- */
+let ADM = {uid:null, role:null, reauthAt:0};
+const ROLES = {owner:"Owner", moderator:"Moderator", editor:"Editor"};
+async function adminCheck(force){
+  if(!(CLOUD && fb && session && session.uid)){ ADM = {uid:null, role:null, reauthAt:0}; return null; }
+  if(!force && ADM.uid === session.uid) return ADM.role;
+  const keep = ADM.uid === session.uid ? ADM.reauthAt : 0;
+  let role = null;
+  try{
+    const s = await fcol("admins").doc(session.uid).get();
+    if(s.exists){ const r = s.data().role; role = r === undefined ? "owner" : (ROLES[r] ? r : null); }   // no role field = owner (older admins)
+  }catch(e){ console.warn("admin check", e); }
+  ADM = {uid:session.uid, role, reauthAt:keep};
+  return role;
+}
+const ACAN = {
+  bank: () => ADM.role === "owner" || ADM.role === "editor",
+  mod: () => ADM.role === "owner" || ADM.role === "moderator",
+  owner: () => ADM.role === "owner",
+  reports: () => ADM.role === "owner" || ADM.role === "moderator" || ADM.role === "editor"
+};
+
+/* ----- activity log: written in the same batch or transaction as the change it describes ----- */
+function logEntry(w, action, target, detail, id){
+  const ref = id ? fcol("adminLog").doc(id) : fcol("adminLog").doc();
+  w.set(ref, {adminUid:session.uid, adminName:session.name, role:ADM.role, action, target:String(target).slice(0, 200), detail:String(detail || "").slice(0, 600), ts:SVTS()});
+  return ref.id;
+}
+function admErr(e){
+  const m = (e && e.message) || "";
+  if(m === "toobig") return "The question bank is full (Firestore allows about 1 MB per document). Delete retired questions first.";
+  if(m === "nochange") return "Nothing changed. The item may no longer exist. Reload and try again.";
+  if(m.startsWith("msg:")) return m.slice(4);
+  if(e && e.code === "permission-denied") return "Firebase refused this change. Your role may not allow it, the latest rules may not be published, or it needs a recent password confirmation.";
+  if(e && e.code === "failed-precondition") return "Firebase needs an index for this query. Open the browser console for the link.";
+  return errText(e);
+}
+
+/* ----- dialogs ----- */
+function admModal(html){
+  const bg = document.createElement("div"); bg.className = "modalbg";
+  bg.innerHTML = `<div class="modal" role="dialog" aria-modal="true">${html}</div>`;
+  document.body.appendChild(bg);
+  const m = {el:bg.firstChild, close:() => { document.removeEventListener("keydown", onKey, true); bg.remove(); }, onCancel:null};
+  const onKey = e => { if(e.key === "Escape"){ e.stopPropagation(); m.close(); if(m.onCancel) m.onCancel(); } };
+  document.addEventListener("keydown", onKey, true);
+  bg.addEventListener("mousedown", e => { if(e.target === bg){ m.close(); if(m.onCancel) m.onCancel(); } });
+  return m;
+}
+async function reauthWith(pw){
+  const u = fb.auth.currentUser;
+  if(!u || !u.email) throw Object.assign(new Error("no user"), {code:"auth/no-user"});
+  if(!pw) throw Object.assign(new Error("empty"), {code:"auth/missing-password"});
+  await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email, pw));
+  await u.getIdToken(true);   // a fresh token, so the rules see the new sign-in time
+  ADM.reauthAt = Date.now();
+}
+const reauthMsg = e => /wrong-password|invalid-credential|invalid-login/.test((e && e.code) || "") ? "That password is wrong."
+  : e && e.code === "auth/missing-password" ? "Enter your password."
+  : e && e.code === "auth/too-many-requests" ? "Too many attempts. Wait a moment and try again."
+  : "Couldn’t confirm your password. Try again.";
+// o: {title, body (trusted HTML, escape user text), ok, danger, reauth, field:{label,long,max,value,required}, select:{label,options:[[v,t]],value}}
+// Resolves {text, sel} when confirmed, or null when cancelled.
+function admAsk(o){
+  return new Promise(resolve => {
+    const needPw = !!o.reauth && Date.now() - ADM.reauthAt > 240000;
+    const f = o.field, s = o.select;
+    const m = admModal(`
+      <h2>${esc(o.title)}</h2>
+      ${o.body ? `<p class="sub" style="margin:0 0 14px">${o.body}</p>` : ""}
+      ${f ? `<label class="fld">${esc(f.label)}${f.long ? `<textarea data-f rows="4" maxlength="${f.max || 300}">${esc(f.value || "")}</textarea>` : `<input data-f maxlength="${f.max || 100}" value="${esc(f.value || "")}">`}</label>` : ""}
+      ${s ? `<label class="fld">${esc(s.label)}<select data-s>${s.options.map(([v, t]) => `<option value="${esc(v)}"${v === s.value ? " selected" : ""}>${esc(t)}</option>`).join("")}</select></label>` : ""}
+      ${needPw ? `<label class="fld">Confirm your password<input data-pw type="password" autocomplete="current-password"></label>` : ""}
+      <div class="err" data-err role="alert"></div>
+      <div class="actions" style="justify-content:flex-end"><button class="ghost" data-no>Cancel</button><button class="primary${o.danger ? " danger" : ""}" data-yes>${esc(o.ok || "OK")}</button></div>`);
+    const q = sel => m.el.querySelector(sel), err = q("[data-err]"), yes = q("[data-yes]");
+    m.onCancel = () => resolve(null);
+    q("[data-no]").onclick = () => { m.close(); resolve(null); };
+    yes.onclick = async () => {
+      err.textContent = "";
+      const text = f ? q("[data-f]").value.trim() : "";
+      if(f && f.required && !text){ err.textContent = f.label + " is required."; return; }
+      yes.disabled = true;
+      if(needPw){ try{ await reauthWith(q("[data-pw]").value); }catch(e){ err.textContent = reauthMsg(e); yes.disabled = false; return; } }
+      m.close(); resolve({text, sel:s ? q("[data-s]").value : ""});
+    };
+    m.el.querySelectorAll("input").forEach(i => i.onkeydown = e => { if(e.key === "Enter"){ e.preventDefault(); yes.click(); } });
+    const first = q("[data-f]") || q("[data-pw]") || q("[data-no]"); if(first) first.focus();
+  });
+}
+// Runs fn while the button is disabled, so a double click cannot submit twice.
+async function admBusy(btn, fn){
+  if(btn && btn.disabled) return;
+  if(btn) btn.disabled = true;
+  try{ return await fn(); } finally { if(btn && btn.isConnected) btn.disabled = false; }
+}
+
+/* ---------------- Administration: question bank logic ---------------- */
+// fn(state, info) edits state = {qs, hidden, catMap} and returns false (no change) or a string (an error to show).
+// info.detail can describe the change for the log. The old state is copied to questionBank/prev for undo.
+async function qbMutate(fn, action, detail){
+  const ref = fcol("questionBank").doc("main"), pref = fcol("questionBank").doc("prev");
+  let out = null;
+  await fb.fs.runTransaction(async tx => {
+    out = null;
+    const s = await tx.get(ref), d = s.exists ? s.data() : {};
+    const st = {qs:(Array.isArray(d.qs) ? d.qs : []).map(x => Object.assign({}, x)), hidden:Array.isArray(d.hidden) ? d.hidden.slice() : [], catMap:Object.assign({}, d.catMap || {})};
+    const info = {detail};
+    const r = fn(st, info);
+    if(r === false) throw new Error("nochange");
+    if(typeof r === "string") throw new Error("msg:" + r);
+    const logId = logEntry(tx, action, "questionBank", info.detail);
+    out = {qs:st.qs, hidden:st.hidden, catMap:st.catMap, ver:(d.ver | 0) + 1, updatedMs:Date.now(), updatedBy:session.uid, updatedByName:session.name, logId};
+    if(JSON.stringify(out).length > QB_MAX_BYTES) throw new Error("toobig");
+    if(s.exists) tx.set(pref, {qs:Array.isArray(d.qs) ? d.qs : [], hidden:Array.isArray(d.hidden) ? d.hidden : [], catMap:d.catMap || {}, ver:d.ver | 0, updatedMs:tms(d.updatedMs), updatedBy:String(d.updatedBy || ""), updatedByName:String(d.updatedByName || ""), logId});
+    tx.set(ref, out);
+  });
+  qbApply(out); qbStore(); QB_T = Date.now();
+}
+// Undoing swaps main and prev, so pressing it again redoes. It only works while prev still belongs to the latest save.
+async function qbUndo(expectVer){
+  const ref = fcol("questionBank").doc("main"), pref = fcol("questionBank").doc("prev");
+  let out = null;
+  await fb.fs.runTransaction(async tx => {
+    const ms = await tx.get(ref), ps = await tx.get(pref);
+    if(!ms.exists || !ps.exists) throw new Error("msg:There is nothing to undo.");
+    const m = ms.data(), p = ps.data();
+    if(expectVer && (m.ver | 0) !== expectVer) throw new Error("msg:The question bank was changed by someone else. Reload and check before undoing.");
+    if(!m.logId || p.logId !== m.logId) throw new Error("msg:There is nothing to undo.");
+    const logId = logEntry(tx, "qb.undo", "questionBank", `Went back to version ${p.ver} (from version ${m.ver})`);
+    out = {qs:p.qs || [], hidden:p.hidden || [], catMap:p.catMap || {}, ver:(m.ver | 0) + 1, updatedMs:Date.now(), updatedBy:session.uid, updatedByName:session.name, logId};
+    if(JSON.stringify(out).length > QB_MAX_BYTES) throw new Error("toobig");
+    tx.set(pref, {qs:m.qs || [], hidden:m.hidden || [], catMap:m.catMap || {}, ver:m.ver | 0, updatedMs:tms(m.updatedMs), updatedBy:String(m.updatedBy || ""), updatedByName:String(m.updatedByName || ""), logId});
+    tx.set(ref, out);
+  });
+  qbApply(out); qbStore(); QB_T = Date.now();
+}
+async function qbUndoInfo(){
+  try{
+    const ps = await fcol("questionBank").doc("prev").get();
+    if(!ps.exists) return null;
+    const p = ps.data();
+    return p.logId && p.logId === QB.logId ? {fromVer:p.ver | 0, ver:QB.ver} : null;
+  }catch(e){ return null; }
+}
+function qbBackup(){
+  return {format:"quizerion-bank", version:2, exportedMs:Date.now(), ver:QB.ver, hidden:QB.hidden, catMap:QB.catMap, qs:QB.qs};
+}
+// Checks a backup (this format, or a plain list of questions) without changing anything.
+function qbParseBackup(text){
+  let j; try{ j = JSON.parse(text); }catch(e){ return {error:"That isn't valid JSON. Check for a missing comma, quote or bracket."}; }
+  let list, hidden = [], catMap = {};
+  if(Array.isArray(j)) list = j;
+  else if(j && j.format === "quizerion-bank" && Array.isArray(j.qs)){ list = j.qs; hidden = Array.isArray(j.hidden) ? j.hidden : []; catMap = j.catMap && typeof j.catMap === "object" ? j.catMap : {}; }
+  else return {error:"This isn't a Quizerion question bank backup."};
+  if(!list.length && !hidden.length) return {error:"The backup has no questions."};
+  if(list.length > 3000) return {error:"A backup can have at most 3000 questions."};
+  const warnings = [], qs = [], seen = new Set();
+  list.forEach((x, i) => {
+    const y = x && typeof x === "object" ? {q:String(x.q || "").trim(), options:Array.isArray(x.options) ? x.options.map(o => String(o).trim()) : x.options, answer:x.answer, category:String(x.category || "").trim()} : x;
+    const bad = qbBad(y);
+    if(bad){ warnings.push(`#${i + 1}: ${bad}`); return; }
+    const id = typeof x.id === "string" && /^[A-Za-z0-9_-]{1,40}$/.test(x.id) ? x.id : qbId();
+    if(seen.has(id)){ warnings.push(`#${i + 1}: the id “${id}” appears twice.`); return; }
+    seen.add(id);
+    qs.push(Object.assign({id}, y, {status:QB_ST[x.status] ? x.status : "draft", at:+x.at || Date.now(), by:typeof x.by === "string" ? x.by.slice(0, 40) : "", byName:typeof x.byName === "string" ? x.byName.slice(0, 20) : ""}));
+  });
+  const known = new Set(BUILTIN_ID), hid = [...new Set(hidden.filter(h => typeof h === "string" && known.has(h)))];
+  if(hidden.length - hid.length > 0) warnings.push(`${hidden.length - hid.length} hidden built-in question id(s) don't exist in this version and were ignored.`);
+  const cm = {};
+  Object.keys(catMap).slice(0, 100).forEach(k => { const v = catMap[k]; if(typeof v === "string" && v.trim() && v.length <= 40 && k.length <= 40) cm[k] = v.trim(); });
+  if(!qs.length && !hid.length && !Object.keys(cm).length) return {error:"None of the questions in the backup are valid.", warnings};
+  return {bank:{qs, hidden:hid, catMap:cm}, warnings};
+}
+// Renames a field everywhere (built-in fields through catMap, bank questions directly). Renaming to an existing field merges them.
+function qbRenameField(st, from, to){
+  const origs = [...new Set(BUILTIN.map(q => q.category))];
+  const cur = o => st.catMap[o] || o;
+  origs.forEach(o => { if(cur(o) === from){ if(o === to) delete st.catMap[o]; else st.catMap[o] = to; } });
+  Object.keys(st.catMap).forEach(k => { if(st.catMap[k] === from){ if(k === to) delete st.catMap[k]; else st.catMap[k] = to; } });
+  let moved = 0;
+  st.qs.forEach(x => { if(x.category === from){ x.category = to; moved++; } });
+  return moved;
+}
+function qbFieldCounts(){
+  const c = {};
+  const hid = new Set(QB.hidden);
+  BUILTIN.forEach((q, i) => { const k = mapCat(q.category); (c[k] = c[k] || {built:0, hidden:0, live:0, other:0}); if(hid.has(BUILTIN_ID[i])) c[k].hidden++; else c[k].built++; });
+  QB.qs.forEach(x => { const k = mapCat(x.category); (c[k] = c[k] || {built:0, hidden:0, live:0, other:0}); if(x.status === "live") c[k].live++; else c[k].other++; });
+  return c;
+}
+const qbCats = () => Object.keys(qbFieldCounts()).sort();
+
+/* player preview: the same markup and classes the games use */
+function qPreviewHTML(q, order, showAns){
+  const opts = order.map(j => ({t:q.options[j], c:j === q.answer}));
+  return `<div class="duel" style="display:block"><div class="q" style="min-height:0">
+    <div class="qhead"><span>Question 3 of 10</span><span></span><span>${esc(mapCat(q.category) || "")}</span></div>
+    <div class="clockrow"><div class="clock"><div class="clockbar" style="width:70%"></div></div><span class="secs">21</span></div>
+    <h2 class="qtext">${esc(q.q)}</h2>
+    <div class="opts" style="pointer-events:none">${opts.map((x, i) => `<button type="button" class="opt${showAns && x.c ? " correct" : ""}" tabindex="-1"><kbd>${i + 1}</kbd><span>${esc(x.t)}</span></button>`).join("")}</div>
+  </div></div>`;
+}
+function showQPreview(q){
+  let order = shuffle([0, 1, 2, 3]), show = false;
+  const m = admModal(`<h2>Player preview</h2><p class="sub" style="margin:0 0 10px">How players see this question. The answers are shuffled for every game.</p>
+    <div data-pv></div>
+    <label class="chk" style="margin-top:10px"><input type="checkbox" data-ans> Show the correct answer</label>
+    <div class="actions" style="justify-content:flex-end"><button class="ghost" data-sh>Shuffle</button><button class="primary" data-ok>Close</button></div>`);
+  const draw = () => { m.el.querySelector("[data-pv]").innerHTML = qPreviewHTML(q, order, show); };
+  m.el.querySelector("[data-ans]").onchange = e => { show = e.target.checked; draw(); };
+  m.el.querySelector("[data-sh]").onclick = () => { order = shuffle([0, 1, 2, 3]); draw(); };
+  m.el.querySelector("[data-ok]").onclick = m.close;
+  draw();
+}
+
+/* ---------------- Administration: question bank screens ---------------- */
+// Question rows are bank questions. Built-in questions are listed on their own screen.
+async function tabBank(box, sub, live){
+  if(sub && sub.edit !== undefined) return bankEdit(box, sub.edit, live);
+  if(sub && sub.import) return bankImport(box, live);
+  if(sub && sub.restore) return bankRestore(box, live);
+  if(sub && sub.fields) return bankFields(box, live, sub.msg);
+  if(sub && sub.builtin) return bankBuiltin(box, live);
+  const f = AS.qb;
+  box.innerHTML = '<p class="note">Loading…</p>';
+  await qbLoad(true);
+  const undo = await qbUndoInfo();
+  if(!live()) return;
+  const liveN = QB.qs.filter(x => x.status === "live").length;
+  box.innerHTML = `
+    <p class="sub" style="margin:0 0 6px">Added questions are shown to players after the ${BUILTIN.length} built-in ones. Live questions appear in games. Drafts and retired questions don't.</p>
+    <p class="note" style="margin:0 0 12px">${QB.ver ? `Version ${QB.ver}, last saved ${QB.updatedMs ? ago(QB.updatedMs) : "earlier"}${QB.updatedByName ? ` by ${esc(QB.updatedByName)}` : ""}. ` : "Nothing saved yet. "}${liveN} live of ${QB.qs.length} added. ${BUILTIN.length - QB.hidden.length} of ${BUILTIN.length} built-in questions are visible.</p>
+    <div class="atools">
+      <button class="primary sm" id="bnew">Add a question</button>
+      <button class="ghost sm" id="bimp">Import</button>
+      <button class="ghost sm" id="bexp">Export backup</button>
+      <button class="ghost sm" id="bres">Restore backup</button>
+      <button class="ghost sm" id="bfld">Fields</button>
+      <button class="ghost sm" id="bblt">Built-in questions</button>
+      <button class="ghost sm" id="bund"${undo ? "" : " disabled"} title="${undo ? `Goes back to version ${undo.fromVer}` : "Nothing to undo"}">Undo last save</button>
+    </div>
+    <div class="atools">
+      <label class="fld" style="margin:0;flex:2 1 180px">Search<input id="bfind" value="${esc(f.find)}" placeholder="Question, answer or field"></label>
+      <label class="fld" style="margin:0;flex:1 1 120px">Status<select id="bst">${[["all", "All"], ["live", "Live"], ["draft", "Drafts"], ["retired", "Retired"]].map(([v, t]) => `<option value="${v}"${f.st === v ? " selected" : ""}>${t}</option>`).join("")}</select></label>
+      <label class="fld" style="margin:0;flex:1 1 140px">Field<select id="bcat"><option value="">All fields</option>${qbCats().map(c => `<option value="${esc(c)}"${f.cat === c ? " selected" : ""}>${esc(c)}</option>`).join("")}</select></label>
+    </div>
+    <div class="err" id="bmsg" role="alert"></div>
+    <div id="bbulk" class="abulk" hidden></div>
+    <p class="note" id="bcount" style="margin:8px 0 4px"></p>
+    <div id="blist"></div>`;
+  const msg = (t, ok) => { const e = $("bmsg"); if(e){ e.textContent = t || ""; e.style.color = ok ? "var(--good)" : ""; } };
+  const rerender = ok => showAdmin("bank", null, ok);
+  $("bnew").onclick = () => showAdmin("bank", {edit:null});
+  $("bimp").onclick = () => showAdmin("bank", {import:true});
+  $("bres").onclick = () => showAdmin("bank", {restore:true});
+  $("bfld").onclick = () => showAdmin("bank", {fields:true});
+  $("bblt").onclick = () => showAdmin("bank", {builtin:true});
+  $("bexp").onclick = () => {
+    const url = URL.createObjectURL(new Blob([JSON.stringify(qbBackup(), null, 2)], {type:"application/json"}));
+    const a = document.createElement("a"); a.href = url; a.download = `quizerion-question-bank-v${QB.ver}.json`;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  $("bund").onclick = e => admBusy(e.target, async () => {
+    const ok = await admAsk({title:"Undo the last save?", body:`This puts the question bank back to version ${undo.fromVer}. You can press Undo again to redo it.`, ok:"Undo", reauth:true});
+    if(!ok) return;
+    try{ await qbUndo(undo.ver); rerender("Undone."); }catch(ex){ console.error(ex); msg(admErr(ex)); }
+  });
+  $("bfind").oninput = e => { f.find = e.target.value; f.shown = QB_PAGE; draw(); };
+  $("bst").onchange = e => { f.st = e.target.value; f.shown = QB_PAGE; draw(); };
+  $("bcat").onchange = e => { f.cat = e.target.value; f.shown = QB_PAGE; draw(); };
+
+  const bulkBar = () => {
+    const bar = $("bbulk"), n = f.sel.size;
+    bar.hidden = !n; if(!n) return;
+    bar.innerHTML = `<b>${n} selected</b>
+      <button class="ghost sm" data-b="live">Publish / restore</button><button class="ghost sm" data-b="retired">Retire</button>
+      <button class="ghost sm" data-b="move">Move to field…</button><button class="ghost sm" data-b="del">Delete…</button>
+      <button class="linkbtn" data-b="none" style="margin:0">Clear</button>`;
+    bar.querySelectorAll("[data-b]").forEach(b => b.onclick = () => bulk(b.dataset.b, b));
+  };
+  const bulk = (kind, btn) => admBusy(btn, async () => {
+    const ids = [...f.sel]; msg("");
+    if(kind === "none"){ f.sel.clear(); draw(); return; }
+    try{
+      if(kind === "live" || kind === "retired"){
+        await qbMutate((st, info) => {
+          let n = 0; const now = Date.now();
+          st.qs.forEach(x => { if(f.sel.has(x.id) && x.status !== kind){ x.status = kind; x.at = now; x.by = session.uid; x.byName = session.name; n++; } });
+          if(!n) return false; info.detail = `${n} question(s) set to ${kind}`;
+        }, "qb.bulk", "");
+        f.sel.clear(); rerender(kind === "live" ? "Published." : "Retired.");
+      } else if(kind === "move"){
+        const r = await admAsk({title:"Move to field", body:`Moves ${ids.length} question(s) to this field. A new name creates a new field.`, ok:"Move", field:{label:"Field name", max:40, required:true, value:f.cat}});
+        if(!r) return;
+        await qbMutate((st, info) => {
+          let n = 0; const now = Date.now();
+          st.qs.forEach(x => { if(f.sel.has(x.id) && x.category !== r.text){ x.category = r.text; x.at = now; x.by = session.uid; x.byName = session.name; n++; } });
+          if(!n) return false; info.detail = `${n} question(s) moved to “${r.text}”`;
+        }, "qb.bulk", "");
+        f.sel.clear(); rerender("Moved.");
+      } else if(kind === "del"){
+        const bad = QB.qs.filter(x => f.sel.has(x.id) && x.status === "live").length;
+        if(bad){ msg(`${bad} selected question(s) are live. Retire them first, then delete.`); return; }
+        const r = await admAsk({title:`Delete ${ids.length} question(s)?`, body:"They are removed from the bank. You can still use Undo last save straight afterwards.", ok:"Delete", danger:true, reauth:true});
+        if(!r) return;
+        await qbMutate((st, info) => {
+          const n0 = st.qs.length; st.qs = st.qs.filter(x => !(f.sel.has(x.id) && x.status !== "live"));
+          if(st.qs.length === n0) return false; info.detail = `${n0 - st.qs.length} question(s) deleted`;
+        }, "qb.delete", "");
+        f.sel.clear(); rerender("Deleted.");
+      }
+    }catch(ex){ console.error(ex); msg(admErr(ex)); }
+  });
+
+  function draw(){
+    const list = $("blist"); if(!list) return;
+    const q = qNorm(f.find);
+    const rows = QB.qs.filter(x => (f.st === "all" || x.status === f.st) && (!f.cat || mapCat(x.category) === f.cat)
+      && (!q || qNorm(x.q + " " + x.options.join(" ") + " " + x.category).includes(q))).sort((a, b) => (b.at || 0) - (a.at || 0));
+    const part = rows.slice(0, f.shown);
+    $("bcount").textContent = `${rows.length} match${rows.length === 1 ? "" : "es"}${rows.length > part.length ? `, showing ${part.length}` : ""}.`;
+    list.innerHTML = (part.length ? `<label class="chk" style="margin:0 0 6px"><input type="checkbox" id="ball"> Select all shown</label>` : "") + part.map(x => `
+      <div class="arow"><input type="checkbox" class="asel" data-id="${esc(x.id)}" aria-label="Select"${f.sel.has(x.id) ? " checked" : ""}>
+        <div class="nm">${esc(x.q)}<span class="sub2"><span class="badge ${x.status}">${QB_ST[x.status] || "Draft"}</span> ${esc(mapCat(x.category))} · Answer: ${esc(x.options[x.answer])} · Edited ${x.at ? ago(x.at) : "earlier"} by ${esc(x.byName || "an admin")}</span></div>
+        <button class="ghost sm" data-pv="${esc(x.id)}">Preview</button><button class="ghost sm" data-ed="${esc(x.id)}">Edit</button>
+        <button class="ghost sm" data-tg="${esc(x.id)}">${x.status === "live" ? "Retire" : "Make live"}</button></div>`).join("")
+      + (rows.length > part.length ? `<button class="ghost" id="bmore" style="margin-top:10px;width:100%">Show more</button>` : "")
+      || `<p class="note" style="margin:8px 0 0">${QB.qs.length ? "No questions match." : "No questions yet. Add one, or import a list."}</p>`;
+    bulkBar();
+    const all = $("ball"); if(all){ all.checked = part.length && part.every(x => f.sel.has(x.id)); all.onchange = () => { part.forEach(x => all.checked ? f.sel.add(x.id) : f.sel.delete(x.id)); draw(); }; }
+    list.querySelectorAll(".asel").forEach(c => c.onchange = () => { c.checked ? f.sel.add(c.dataset.id) : f.sel.delete(c.dataset.id); bulkBar(); });
+    list.querySelectorAll("[data-pv]").forEach(b => b.onclick = () => { const x = QB.qs.find(y => y.id === b.dataset.pv); if(x) showQPreview(x); });
+    list.querySelectorAll("[data-ed]").forEach(b => b.onclick = () => showAdmin("bank", {edit:b.dataset.ed}));
+    list.querySelectorAll("[data-tg]").forEach(b => b.onclick = () => admBusy(b, async () => {
+      msg("");
+      try{
+        await qbMutate((st, info) => { const x = st.qs.find(y => y.id === b.dataset.tg); if(!x) return false;
+          x.status = x.status === "live" ? "retired" : "live"; x.at = Date.now(); x.by = session.uid; x.byName = session.name; info.detail = `“${x.q.slice(0, 60)}” set to ${x.status}`; }, "qb.status", "");
+        draw();
+      }catch(ex){ console.error(ex); msg(admErr(ex)); }
+    }));
+    const more = $("bmore"); if(more) more.onclick = () => { f.shown += QB_PAGE; draw(); };
+  }
+  draw();
+  if(sub && sub.msg) msg(sub.msg, true);
+}
+
+function bankEdit(box, id, live){
+  const old = id ? QB.qs.find(x => x.id === id) : null;
+  if(id && !old){ return showAdmin("bank", null, "That question was removed by another admin."); }
+  const x = old ? {q:old.q, options:old.options.slice(), answer:old.answer, category:old.category, status:old.status}
+                : {q:"", options:["", "", "", ""], answer:-1, category:AS.qb.cat || "", status:"live"};
+  box.innerHTML = `
+    <button class="linkbtn back" id="bk" style="margin:0 0 10px">← Question bank</button>
+    <h2 class="fhead" style="margin-top:0">${old ? "Edit question" : "Add a question"}</h2>
+    ${old ? `<p class="note" style="margin:0 0 10px">Last edited ${old.at ? ago(old.at) : "earlier"} by ${esc(old.byName || "an admin")}.</p>` : ""}
+    <div class="qcard">
+      <textarea id="eq" rows="3" maxlength="400" placeholder="Type the question" aria-label="Question">${esc(x.q)}</textarea>
+      ${x.options.map((s, j) => `<label class="ans"><input type="radio" name="ea" data-r="${j}"${x.answer === j ? " checked" : ""} aria-label="Answer ${j + 1} is correct"><input type="text" data-o="${j}" maxlength="120" placeholder="Answer ${j + 1}" value="${esc(s)}" aria-label="Answer ${j + 1}"></label>`).join("")}
+    </div>
+    <div class="atools">
+      <label class="fld" style="margin:0;flex:1 1 200px">Field<input id="ec" maxlength="40" list="ecats" value="${esc(x.category)}" placeholder="Pick one or type a new field"></label>
+      <label class="fld" style="margin:0;flex:1 1 140px">Status<select id="es">${["live", "draft", "retired"].map(v => `<option value="${v}"${x.status === v ? " selected" : ""}>${QB_ST[v]}</option>`).join("")}</select></label>
+    </div>
+    <datalist id="ecats">${qbCats().map(c => `<option value="${esc(c)}"></option>`).join("")}</datalist>
+    <div class="fhead">Preview</div><div id="epv"></div>
+    <div class="actions" style="justify-content:flex-start;margin-top:8px"><button class="ghost sm" id="epsh">Shuffle</button><label class="chk" style="margin:0"><input type="checkbox" id="epans"> Show correct answer</label></div>
+    <div class="err" id="eerr" role="alert"></div>
+    <div class="actions" style="justify-content:flex-start"><button class="primary" id="esave">Save</button><button class="ghost" id="ecancel">Cancel</button></div>`;
+  $("bk").onclick = $("ecancel").onclick = () => showAdmin("bank");
+  const read = () => {
+    const r = box.querySelector("[data-r]:checked");
+    return {q:$("eq").value.trim(), options:[...box.querySelectorAll("[data-o]")].map(el => el.value.trim()), answer:r ? +r.dataset.r : -1, category:$("ec").value.trim(), status:$("es").value};
+  };
+  let order = shuffle([0, 1, 2, 3]);
+  const pv = () => { const y = read(), box2 = $("epv"); if(!box2) return;
+    box2.innerHTML = y.q && y.options.every(Boolean) ? qPreviewHTML(y, order, $("epans").checked) : `<p class="note">Fill in the question and all four answers to see the preview.</p>`; };
+  box.oninput = pv; box.onchange = pv;   // assigned, not added, so they never pile up
+  $("epsh").onclick = () => { order = shuffle([0, 1, 2, 3]); pv(); };
+  pv();
+  $("esave").onclick = e => admBusy(e.target, async () => {
+    const err = $("eerr"); err.textContent = "";
+    const y = read(), bad = qbBad(y); if(bad){ err.textContent = bad; return; }
+    const dup = qbDup(y.q, QB.qs, id);
+    if(dup){ const r = await admAsk({title:"Possible duplicate", body:`A question with the same text is already ${dup === "built-in" ? "built in" : "in the bank"}. Save anyway?`, ok:"Save anyway"}); if(!r) return; }
+    try{
+      await qbMutate((st, info) => {
+        const stamp = {at:Date.now(), by:session.uid, byName:session.name};
+        if(id){ const z = st.qs.find(v => v.id === id); if(!z) return false; Object.assign(z, y, stamp); info.detail = `Edited “${y.q.slice(0, 60)}”`; }
+        else { st.qs.push(Object.assign({id:qbId()}, y, stamp)); info.detail = `Added “${y.q.slice(0, 60)}” (${y.status})`; }
+      }, id ? "qb.edit" : "qb.add", "");
+      showAdmin("bank", null, old ? "Question saved." : "Question added.");
+    }catch(ex){ console.error(ex); err.textContent = admErr(ex); }
+  });
+}
+
+function bankImport(box, live){
+  box.innerHTML = `
+    <button class="linkbtn back" id="bk" style="margin:0 0 10px">← Question bank</button>
+    <h2 class="fhead" style="margin-top:0">Import questions</h2>
+    <p class="sub">Paste a JSON list in the same format as the built-in questions, up to ${QB_IMPORT_MAX} at a time. <code>"answer":0</code> means the first option is correct. Invalid questions and questions that already exist are skipped. To restore a full backup, use <b>Restore backup</b>.</p>
+    <pre class="note" style="white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 12px">[{"q":"Which planet is known as the Red Planet?", "options":["Venus","Mars","Jupiter","Mercury"], "answer":1, "category":"Science &amp; Tech"}]</pre>
+    <label class="fld">Questions<textarea id="itext" rows="10" spellcheck="false" placeholder="[ { ... }, { ... } ]"></textarea></label>
+    <label class="fld">Add them as<select id="ist"><option value="draft">Drafts, so I can check them first</option><option value="live">Live right away</option></select></label>
+    <div class="err" id="ierr" role="alert"></div>
+    <div class="actions" style="justify-content:flex-start"><button class="primary" id="igo">Import</button><button class="ghost" id="icancel">Cancel</button></div>`;
+  $("bk").onclick = $("icancel").onclick = () => showAdmin("bank");
+  $("igo").onclick = e => admBusy(e.target, async () => {
+    const err = $("ierr"); err.textContent = "";
+    let list;
+    try{ list = JSON.parse($("itext").value); }catch(ex){ err.textContent = "That isn't valid JSON. Check for a missing comma, quote or bracket."; return; }
+    if(list && !Array.isArray(list) && Array.isArray(list.qs)) list = list.qs;
+    if(!Array.isArray(list) || !list.length){ err.textContent = "Paste a list of questions, starting with [ and ending with ]."; return; }
+    if(list.length > QB_IMPORT_MAX){ err.textContent = `That's ${list.length} questions. Import at most ${QB_IMPORT_MAX} at a time.`; return; }
+    const status = $("ist").value;
+    let added = 0, skipped = [];
+    try{
+      await qbMutate((st, info) => {
+        added = 0; skipped = [];
+        const stamp = Date.now();
+        list.forEach((raw, i) => {
+          const y = raw && typeof raw === "object" ? {q:String(raw.q || "").trim(), options:Array.isArray(raw.options) ? raw.options.map(o => String(o).trim()) : raw.options, answer:raw.answer, category:String(raw.category || "").trim()} : raw;
+          const bad = qbBad(y);
+          if(bad){ skipped.push(`#${i + 1}: ${bad}`); return; }
+          if(qbDup(y.q, st.qs)){ skipped.push(`#${i + 1}: already exists.`); return; }
+          st.qs.push(Object.assign({id:qbId()}, y, {status, at:stamp + i, by:session.uid, byName:session.name})); added++;
+        });
+        if(!added) return "Nothing to import. " + skipped.slice(0, 5).join(" ");
+        info.detail = `Imported ${added} question(s) as ${status}, skipped ${skipped.length}`;
+      }, "qb.import", "");
+      showAdmin("bank", null, `Imported ${added} question${added === 1 ? "" : "s"} as ${status === "live" ? "live" : "drafts"}.${skipped.length ? ` Skipped ${skipped.length}: ${skipped.slice(0, 5).join(" ")}${skipped.length > 5 ? " …" : ""}` : ""}`);
+    }catch(ex){ console.error(ex); err.textContent = admErr(ex); }
+  });
+}
+
+// Restoring a backup: checked first, shown as a summary, then applied as a normal save (so it can be undone).
+function bankRestore(box, live){
+  box.innerHTML = `
+    <button class="linkbtn back" id="bk" style="margin:0 0 10px">← Question bank</button>
+    <h2 class="fhead" style="margin-top:0">Restore a backup</h2>
+    <p class="sub">Choose a backup file made with <b>Export backup</b>, or paste its contents. Nothing changes until you confirm. Question ids, statuses and edit details are kept. Restoring can be undone with <b>Undo last save</b>.</p>
+    <label class="fld">Backup file<input type="file" id="rfile" accept=".json,application/json"></label>
+    <label class="fld">Or paste the backup<textarea id="rtext" rows="6" spellcheck="false" placeholder="{ &quot;format&quot;: &quot;quizerion-bank&quot;, … }"></textarea></label>
+    <div class="err" id="rerr" role="alert"></div>
+    <div class="actions" style="justify-content:flex-start"><button class="primary" id="rcheck">Check backup</button><button class="ghost" id="rcancel">Cancel</button></div>
+    <div id="rsum"></div>`;
+  $("bk").onclick = $("rcancel").onclick = () => showAdmin("bank");
+  $("rfile").onchange = async e => { const f = e.target.files[0]; if(!f) return; if(f.size > 3000000){ $("rerr").textContent = "That file is too large."; return; } $("rtext").value = await f.text(); };
+  $("rcheck").onclick = e => admBusy(e.target, async () => {
+    const err = $("rerr"), sum = $("rsum"); err.textContent = ""; sum.innerHTML = "";
+    const r = qbParseBackup($("rtext").value);
+    if(r.error){ err.textContent = r.error + (r.warnings && r.warnings.length ? " " + r.warnings.slice(0, 3).join(" ") : ""); return; }
+    const b = r.bank, cur = new Map(QB.qs.map(x => [x.id, x]));
+    const adds = b.qs.filter(x => !cur.has(x.id)).length, upd = b.qs.filter(x => cur.has(x.id)).length, gone = QB.qs.filter(x => !b.qs.some(y => y.id === x.id)).length;
+    sum.innerHTML = `<div class="fhead">Backup check</div>
+      <div class="pgrid"><div class="stat"><b>${b.qs.length}</b><span>Questions in backup</span></div><div class="stat"><b>${adds}</b><span>New</span></div><div class="stat"><b>${upd}</b><span>Already in bank</span></div><div class="stat"><b>${gone}</b><span>In bank but not in backup</span></div></div>
+      <p class="note">${b.hidden.length} hidden built-in question(s), ${Object.keys(b.catMap).length} field rename(s).${r.warnings.length ? ` Skipped ${r.warnings.length}: ${esc(r.warnings.slice(0, 4).join(" "))}${r.warnings.length > 4 ? " …" : ""}` : ""}</p>
+      <div class="actions" style="justify-content:flex-start;flex-wrap:wrap">
+        <button class="primary" id="rmerge">Merge into the bank</button><button class="primary danger" id="rrep">Replace the whole bank</button></div>
+      <p class="note"><b>Merge</b> adds new questions and overwrites matching ids. <b>Replace</b> makes the bank exactly match the backup, so the ${gone} question(s) not in it are removed.</p>`;
+    const apply = (mode, btn) => admBusy(btn, async () => {
+      if(mode === "replace"){
+        const ok = await admAsk({title:"Replace the whole question bank?", body:`${gone} question(s) that are not in the backup will be removed, and hidden built-in questions and field renames will be set to the backup's. You can undo this right after.`, ok:"Replace", danger:true, reauth:true});
+        if(!ok) return;
+      }
+      try{
+        let dupSkipped = 0;
+        await qbMutate((st, info) => {
+          dupSkipped = 0;
+          if(mode === "replace"){ st.qs = b.qs.map(x => Object.assign({}, x)); st.hidden = b.hidden.slice(); st.catMap = Object.assign({}, b.catMap); }
+          else {
+            const idx = new Map(st.qs.map((x, i) => [x.id, i])), seen = new Set(st.qs.map(x => qNorm(x.q)));
+            b.qs.forEach(x => {
+              if(idx.has(x.id)) st.qs[idx.get(x.id)] = Object.assign({}, x);
+              else if(seen.has(qNorm(x.q))) dupSkipped++;   // same question text already in the bank
+              else { st.qs.push(Object.assign({}, x)); seen.add(qNorm(x.q)); }
+            });
+            st.hidden = [...new Set(st.hidden.concat(b.hidden))]; Object.assign(st.catMap, b.catMap);
+          }
+          info.detail = `Backup ${mode === "replace" ? "replaced" : "merged into"} the bank: ${b.qs.length} question(s)${dupSkipped ? `, ${dupSkipped} skipped as duplicates` : ""}`;
+        }, "qb.restore", "");
+        showAdmin("bank", null, mode === "replace" ? "Backup restored. Use Undo last save to go back." : "Backup merged.");
+      }catch(ex){ console.error(ex); err.textContent = admErr(ex); }
+    });
+    $("rmerge").onclick = ev => apply("merge", ev.target);
+    $("rrep").onclick = ev => apply("replace", ev.target);
+  });
+}
+
+// Fields: rename (or merge into an existing field) without leaving questions behind.
+function bankFields(box, live, note){
+  const c = qbFieldCounts(), names = Object.keys(c).sort();
+  box.innerHTML = `
+    <button class="linkbtn back" id="bk" style="margin:0 0 10px">← Question bank</button>
+    <h2 class="fhead" style="margin-top:0">Fields</h2>
+    <p class="sub">Renaming a field changes it for every question in it, built-in and added. Renaming it to the name of another field merges the two. To move individual questions, select them in the question list and use <b>Move to field</b>. Players' saved best scores for a renamed field no longer match it.</p>
+    <div class="err" id="ferr" role="alert"></div>
+    ${names.map(n => `<div class="arow"><div class="nm">${esc(n)}<span class="sub2">${c[n].built} built-in${c[n].hidden ? ` (${c[n].hidden} hidden)` : ""} · ${c[n].live} added live${c[n].other ? ` · ${c[n].other} added not live` : ""}</span></div><button class="ghost sm" data-f="${esc(n)}">Rename or merge</button></div>`).join("")}`;
+  $("bk").onclick = () => showAdmin("bank");
+  if(note){ $("ferr").textContent = note; $("ferr").style.color = "var(--good)"; }
+  box.querySelectorAll("[data-f]").forEach(b => b.onclick = () => admBusy(b, async () => {
+    const from = b.dataset.f;
+    const r = await admAsk({title:`Rename “${from}”`, body:"Type a new name, or the name of an existing field to merge them.", ok:"Rename", field:{label:"New name", max:40, required:true, value:from}});
+    if(!r || r.text === from) return;
+    const to = r.text, merge = !!c[to];
+    if(merge){ const ok = await admAsk({title:"Merge fields?", body:`“${esc(from)}” will be merged into “${esc(to)}”. Merged fields cannot be split apart again, except with Undo last save.`, ok:"Merge", danger:true}); if(!ok) return; }
+    try{
+      await qbMutate((st, info) => { const n = qbRenameField(st, from, to); info.detail = `${merge ? "Merged" : "Renamed"} field “${from}” to “${to}” (${n} added question(s) updated)`; }, "qb.field", "");
+      showAdmin("bank", {fields:true}, merge ? "Fields merged." : "Field renamed.");
+    }catch(ex){ console.error(ex); $("ferr").textContent = admErr(ex); }
+  }));
+}
+
+// Built-in questions can't be edited, but any of them can be hidden from games.
+function bankBuiltin(box, live){
+  const f = AS.bi;
+  box.innerHTML = `
+    <button class="linkbtn back" id="bk" style="margin:0 0 10px">← Question bank</button>
+    <h2 class="fhead" style="margin-top:0">Built-in questions</h2>
+    <p class="sub">The ${BUILTIN.length} original questions can't be changed, but you can hide any of them from games. To fix one, hide it and add a corrected version. Games always keep at least ${QB_MIN_LIVE} questions.</p>
+    <div class="atools">
+      <label class="fld" style="margin:0;flex:2 1 180px">Search<input id="sfind" value="${esc(f.find)}" placeholder="Question or answer"></label>
+      <label class="fld" style="margin:0;flex:1 1 120px">Show<select id="sst">${[["all", "All"], ["visible", "Visible"], ["hidden", "Hidden"]].map(([v, t]) => `<option value="${v}"${f.st === v ? " selected" : ""}>${t}</option>`).join("")}</select></label>
+      <label class="fld" style="margin:0;flex:1 1 140px">Field<select id="scat"><option value="">All fields</option>${qbCats().map(n => `<option value="${esc(n)}"${f.cat === n ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></label>
+    </div>
+    <div class="err" id="serr" role="alert"></div><p class="note" id="scount"></p><div id="slist"></div>`;
+  $("bk").onclick = () => showAdmin("bank");
+  const draw = () => {
+    const hid = new Set(QB.hidden), q = qNorm(f.find);
+    const rows = []; BUILTIN.forEach((x, i) => { const id = BUILTIN_ID[i], h = hid.has(id);
+      if((f.st === "hidden" && !h) || (f.st === "visible" && h)) return;
+      if(f.cat && mapCat(x.category) !== f.cat) return;
+      if(q && !qNorm(x.q + " " + x.options.join(" ")).includes(q)) return;
+      rows.push({x, id, h}); });
+    const part = rows.slice(0, f.shown);
+    $("scount").textContent = `${rows.length} match${rows.length === 1 ? "" : "es"}${rows.length > part.length ? `, showing ${part.length}` : ""}. ${QB.hidden.length} hidden in total.`;
+    $("slist").innerHTML = part.map(r => `<div class="arow"><div class="nm">${esc(r.x.q)}<span class="sub2"><span class="badge ${r.h ? "retired" : "live"}">${r.h ? "Hidden" : "Visible"}</span> ${esc(mapCat(r.x.category))} · Answer: ${esc(r.x.options[r.x.answer])}</span></div>
+      <button class="ghost sm" data-pv="${r.id}">Preview</button><button class="ghost sm" data-h="${r.id}">${r.h ? "Show" : "Hide"}</button></div>`).join("")
+      + (rows.length > part.length ? `<button class="ghost" id="smore" style="margin-top:10px;width:100%">Show more</button>` : "");
+    $("slist").querySelectorAll("[data-pv]").forEach(b => b.onclick = () => showQPreview(BUILTIN[BUILTIN_ID.indexOf(b.dataset.pv)]));
+    $("slist").querySelectorAll("[data-h]").forEach(b => b.onclick = () => admBusy(b, async () => {
+      $("serr").textContent = "";
+      try{
+        await qbMutate((st, info) => {
+          const id = b.dataset.h, at = st.hidden.indexOf(id), q = BUILTIN[BUILTIN_ID.indexOf(id)];
+          if(at >= 0){ st.hidden.splice(at, 1); info.detail = `Showed built-in “${q.q.slice(0, 60)}”`; }
+          else {
+            const left = BUILTIN_ID.filter(x => !st.hidden.includes(x) && x !== id).length + st.qs.filter(x => x.status === "live").length;
+            if(left < QB_MIN_LIVE) return `Games need at least ${QB_MIN_LIVE} questions. Add or publish others first.`;
+            st.hidden.push(id); info.detail = `Hid built-in “${q.q.slice(0, 60)}”`;
+          }
+        }, "qb.builtin", "");
+        draw();
+      }catch(ex){ console.error(ex); $("serr").textContent = admErr(ex); }
+    }));
+    const more = $("smore"); if(more) more.onclick = () => { f.shown += 50; draw(); };
+  };
+  $("sfind").oninput = e => { f.find = e.target.value; f.shown = 50; draw(); };
+  $("sst").onchange = e => { f.st = e.target.value; f.shown = 50; draw(); };
+  $("scat").onchange = e => { f.cat = e.target.value; f.shown = 50; draw(); };
+  draw();
+}
+
+/* ---------------- Administration: community quizzes ---------------- */
+const quizRow = d => { const x = d.data(); return {id:d.id, title:String(x.title || "Untitled"), creatorUid:x.creatorUid || "", creatorName:String(x.creatorName || "Player"),
+  plays:x.plays || 0, players:x.players || 0, createdMs:x.createdMs || 0, hidden:x.hidden === true, featured:x.featured === true, n:Array.isArray(x.qs) ? x.qs.length : 0}; };
+
+async function tabQuizzes(box, sub, live){
+  if(sub && sub.stats) return quizAdminStats(box, sub.stats, live);
+  const f = AS.qz;
+  box.innerHTML = `
+    <p class="sub" style="margin:0 0 12px">Every community quiz. Hidden quizzes disappear from players' lists but stay in the database, and their creators cannot unhide them. Featured quizzes are shown first.</p>
+    <div class="atools">
+      <label class="fld" style="margin:0;flex:2 1 180px">Search loaded quizzes<input id="zfind" value="${esc(f.find)}" placeholder="Title, creator or id"></label>
+      <label class="fld" style="margin:0;flex:1 1 130px">Show<select id="zshow">${[["all", "All"], ["visible", "Visible"], ["hidden", "Hidden"], ["featured", "Featured"]].map(([v, t]) => `<option value="${v}"${f.show === v ? " selected" : ""}>${t}</option>`).join("")}</select></label>
+      <label class="fld" style="margin:0;flex:1 1 130px">Order<select id="zsort"><option value="new"${f.sort === "new" ? " selected" : ""}>Newest</option><option value="plays"${f.sort === "plays" ? " selected" : ""}>Most played</option></select></label>
+    </div>
+    <div class="err" id="zmsg" role="alert"></div><p class="note" id="zcount"></p><div id="zlist"></div><div id="zmore"></div>`;
+  const msg = (t, ok) => { const e = $("zmsg"); if(e){ e.textContent = t || ""; e.style.color = ok ? "var(--good)" : ""; } };
+  const load = async reset => {
+    if(f.loading) return; f.loading = true;
+    if(reset){ f.rows = []; f.cursor = null; f.done = false; }
+    try{
+      let q = fcol("quizzes").orderBy(f.sort === "plays" ? "plays" : "createdMs", "desc").limit(25);
+      if(f.cursor) q = q.startAfter(f.cursor);
+      const s = await q.get();
+      s.docs.forEach(d => { if(!f.rows.some(r => r.id === d.id)) f.rows.push(quizRow(d)); });
+      if(s.docs.length) f.cursor = s.docs[s.docs.length - 1];
+      if(s.docs.length < 25) f.done = true;
+    }catch(ex){ console.error(ex); msg(admErr(ex)); }
+    f.loading = false;
+    if(live()) draw();
+  };
+  const patch = (z, patchObj, action, verb, btn) => admBusy(btn, async () => {
+    msg("");
+    try{
+      const b = fb.fs.batch(), ref = fcol("quizzes").doc(z.id);
+      const logId = logEntry(b, action, "quiz:" + z.id, `${verb} “${z.title}” by ${z.creatorName}`);
+      b.update(ref, Object.assign({}, patchObj, {modBy:session.uid, modMs:SVTS(), logId}));
+      await b.commit();
+      Object.assign(z, patchObj); CQ_T = 0; draw();
+    }catch(ex){ console.error(ex); msg(admErr(ex)); }
+  });
+  const del = (z, btn) => admBusy(btn, async () => {
+    msg("");
+    const r = await admAsk({title:"Delete this quiz permanently?", body:`“${esc(z.title)}” by ${esc(z.creatorName)} and all its play records will be deleted. This can't be undone.`, ok:"Delete", danger:true, reauth:true});
+    if(!r) return;
+    try{
+      const b = fb.fs.batch(), ref = fcol("quizzes").doc(z.id);
+      logEntry(b, "quiz.delete", "quiz:" + z.id, `Deleted “${z.title}” by ${z.creatorName} (${z.plays} plays)`, "delq_" + z.id);
+      b.delete(ref); await b.commit();
+    }catch(ex){ console.error(ex); msg(admErr(ex)); return; }
+    f.rows = f.rows.filter(x => x.id !== z.id); CQ_T = 0; draw();
+    // cleanup: play records, then close open reports about the quiz. The quiz is already gone, so a failure here is only reported.
+    try{
+      const qref = fcol("quizzes").doc(z.id);
+      for(;;){ const s = await qref.collection("plays").limit(400).get(); if(s.empty) break; const b2 = fb.fs.batch(); s.docs.forEach(d => b2.delete(d.ref)); await b2.commit(); if(s.size < 400) break; }
+      const rs = await fcol("reports").where("targetId", "==", z.id).limit(200).get();
+      const open = rs.docs.filter(d => d.data().kind === "quiz" && d.data().status === "open");
+      if(open.length){
+        const b3 = fb.fs.batch(), lid = logEntry(b3, "report.resolve", "quiz:" + z.id, `Closed ${open.length} report(s): quiz deleted`, "qclean_" + z.id);
+        open.forEach(d => b3.update(d.ref, {status:"resolved", resolution:"Quiz deleted by a moderator", resolvedBy:session.uid, resolvedByName:session.name, resolvedAt:SVTS(), logId:lid}));
+        await b3.commit();
+      }
+      msg("Quiz deleted.", true);
+    }catch(ex){ console.error(ex); msg("The quiz was deleted, but cleaning up its play records or reports failed: " + admErr(ex)); }
+  });
+  function draw(){
+    const list = $("zlist"); if(!list) return;
+    const q = qNorm(f.find);
+    const rows = f.rows.filter(z => (f.show === "all" || (f.show === "hidden" ? z.hidden : f.show === "featured" ? z.featured : !z.hidden))
+      && (!q || qNorm(z.title + " " + z.creatorName + " " + z.id).includes(q)));
+    $("zcount").textContent = `${rows.length} of ${f.rows.length} loaded${f.done ? " (all quizzes)" : ""}.`;
+    list.innerHTML = rows.map(z => `<div class="arow"><div class="nm">${esc(z.title)}<span class="sub2">${z.hidden ? `<span class="badge retired">Hidden</span> ` : ""}${z.featured ? `<span class="badge live">Featured</span> ` : ""}by ${esc(z.creatorName)} · ${z.n} questions · ${z.plays} plays by ${z.players} players · ${z.createdMs ? ago(z.createdMs) : ""}</span></div>
+      <button class="ghost sm" data-st="${esc(z.id)}">Stats</button><button class="ghost sm" data-hd="${esc(z.id)}">${z.hidden ? "Unhide" : "Hide"}</button>
+      <button class="ghost sm" data-ft="${esc(z.id)}">${z.featured ? "Unfeature" : "Feature"}</button><button class="ghost sm" data-dl="${esc(z.id)}">Delete</button></div>`).join("")
+      || `<p class="note" style="margin:8px 0 0">${f.loading ? "Loading…" : "No quizzes match."}</p>`;
+    const find = id => f.rows.find(r => r.id === id);
+    list.querySelectorAll("[data-st]").forEach(b => b.onclick = () => showAdmin("quizzes", {stats:b.dataset.st}));
+    list.querySelectorAll("[data-hd]").forEach(b => b.onclick = () => { const z = find(b.dataset.hd); patch(z, {hidden:!z.hidden}, z.hidden ? "quiz.unhide" : "quiz.hide", z.hidden ? "Unhid" : "Hid", b); });
+    list.querySelectorAll("[data-ft]").forEach(b => b.onclick = () => { const z = find(b.dataset.ft); patch(z, {featured:!z.featured}, z.featured ? "quiz.unfeature" : "quiz.feature", z.featured ? "Unfeatured" : "Featured", b); });
+    list.querySelectorAll("[data-dl]").forEach(b => b.onclick = () => del(find(b.dataset.dl), b));
+    $("zmore").innerHTML = f.done ? "" : `<button class="ghost" id="zmoreb" style="margin-top:10px;width:100%">Load more</button>`;
+    const mb = $("zmoreb"); if(mb) mb.onclick = () => load(false);
+  }
+  $("zfind").oninput = e => { f.find = e.target.value; draw(); };
+  $("zshow").onchange = e => { f.show = e.target.value; draw(); };
+  $("zsort").onchange = e => { f.sort = e.target.value; load(true); };
+  if(!f.rows.length && !f.done){ draw(); load(true); } else draw();
+}
+
+// Totals only. Player names are not shown here.
+async function quizAdminStats(box, id, live){
+  box.innerHTML = `<button class="linkbtn back" id="bk" style="margin:0 0 10px">← Community quizzes</button><h2 class="fhead" style="margin-top:0" id="qst">Quiz statistics</h2><p class="sub" id="qss">Loading…</p><div id="qsb"></div>`;
+  $("bk").onclick = () => showAdmin("quizzes");
+  try{
+    const [qd, ps, rs] = await Promise.all([fcol("quizzes").doc(id).get(), fcol("quizzes").doc(id).collection("plays").limit(200).get(), fcol("reports").where("targetId", "==", id).limit(50).get()]);
+    if(!live()) return;
+    if(!qd.exists){ $("qss").textContent = "This quiz no longer exists."; return; }
+    const z = quizRow(qd), rows = ps.docs.map(d => d.data());
+    const runs = rows.reduce((a, r) => a + (r.count || 0), 0), sum = rows.reduce((a, r) => a + (r.sumPct || 0), 0), best = rows.reduce((a, r) => Math.max(a, r.bestPct || 0), 0);
+    const bands = [0, 0, 0, 0];   // each player's best result: 0-24%, 25-49%, 50-74%, 75-100%
+    rows.forEach(r => { bands[Math.min(3, Math.floor((r.bestPct || 0) * 4))]++; });
+    const reports = rs.docs.map(d => d.data()).filter(r => r.kind === "quiz");
+    $("qst").textContent = z.title;
+    $("qss").textContent = `By ${z.creatorName}. ${z.n} questions, released ${z.createdMs ? ago(z.createdMs) : "earlier"}.${z.hidden ? " Currently hidden." : ""}${z.featured ? " Currently featured." : ""}`;
+    $("qsb").innerHTML = `<div class="pgrid">
+      <div class="stat"><b>${z.plays}</b><span>Total plays</span></div><div class="stat"><b>${z.players}</b><span>Players</span></div>
+      <div class="stat"><b>${runs ? Math.round(sum / runs * 100) : 0}%</b><span>Average result</span></div><div class="stat"><b>${Math.round(best * 100)}%</b><span>Best result</span></div>
+      <div class="stat"><b>${reports.filter(r => r.status === "open").length}</b><span>Open reports (${reports.length} total)</span></div></div>
+      <div class="fhead">Best results of ${rows.length} player${rows.length === 1 ? "" : "s"}${ps.size >= 200 ? " (first 200)" : ""}</div>
+      ${["0–24%", "25–49%", "50–74%", "75–100%"].map((t, i) => `<div class="arow"><div class="nm">${t}</div><span class="rt2">${bands[i]} player${bands[i] === 1 ? "" : "s"}</span></div>`).join("")}
+      <p class="note" style="margin-top:12px">Individual players aren't listed here. A result is the share of the maximum points scored, or of questions answered correctly in bot duels. The quiz creator's own plays are not counted.</p>`;
+  }catch(ex){ console.error(ex); if($("qss")) $("qss").textContent = admErr(ex); }
+}
+
+/* ---------------- Administration: reports ---------------- */
+const REPORT_REASONS = {wrong_answer:"Wrong answer", unclear:"Unclear question", duplicate:"Duplicate", offensive:"Offensive", spam:"Spam", other:"Other"};
+async function tabReports(box, sub, live){
+  const f = AS.rp, editorOnly = ADM.role === "editor";
+  box.innerHTML = `
+    <p class="sub" style="margin:0 0 12px">${editorOnly ? "Reports about questions." : "Reports from players about community quizzes and questions."} Each player can report an item once.</p>
+    <div class="atools">
+      <label class="fld" style="margin:0;flex:1 1 130px">Status<select id="rst">${[["open", "Open"], ["resolved", "Resolved"], ["dismissed", "Dismissed"], ["all", "All"]].map(([v, t]) => `<option value="${v}"${f.st === v ? " selected" : ""}>${t}</option>`).join("")}</select></label>
+      ${editorOnly ? "" : `<label class="fld" style="margin:0;flex:1 1 130px">Type<select id="rkind">${[["all", "All"], ["quiz", "Quizzes"], ["question", "Questions"]].map(([v, t]) => `<option value="${v}"${f.kind === v ? " selected" : ""}>${t}</option>`).join("")}</select></label>`}
+      <label class="fld" style="margin:0;flex:1 1 150px">Reason<select id="rrs"><option value="">Any</option>${Object.keys(REPORT_REASONS).map(k => `<option value="${k}"${f.reason === k ? " selected" : ""}>${REPORT_REASONS[k]}</option>`).join("")}</select></label>
+    </div>
+    <div class="err" id="rmsg" role="alert"></div><p class="note" id="rcount"></p><div id="rlist"></div><div id="rmore"></div>`;
+  const msg = (t, ok) => { const e = $("rmsg"); if(e){ e.textContent = t || ""; e.style.color = ok ? "var(--good)" : ""; } };
+  const load = async reset => {
+    if(f.loading) return; f.loading = true;
+    if(reset){ f.rows = []; f.cursor = null; f.done = false; }
+    try{
+      // Moderators page through everything, newest first. Editors only see question reports (the rules require the filter).
+      let q = editorOnly ? fcol("reports").where("kind", "==", "question").limit(25) : fcol("reports").orderBy("createdAt", "desc").limit(25);
+      if(f.cursor) q = q.startAfter(f.cursor);
+      const s = await q.get();
+      s.docs.forEach(d => { if(!f.rows.some(r => r.id === d.id)) f.rows.push(Object.assign({id:d.id}, d.data())); });
+      if(s.docs.length) f.cursor = s.docs[s.docs.length - 1];
+      if(s.docs.length < 25) f.done = true;
+    }catch(ex){ console.error(ex); msg(admErr(ex)); }
+    f.loading = false;
+    if(live()) draw();
+  };
+  const setStatus = (r, status, note) => admBusy(null, async () => {
+    msg("");
+    try{
+      const b = fb.fs.batch(), ref = fcol("reports").doc(r.id);
+      const logId = logEntry(b, "report." + (status === "open" ? "reopen" : status), `${r.kind}:${r.targetId}`, `${status === "open" ? "Reopened" : status === "resolved" ? "Resolved" : "Dismissed"} a ${r.kind} report${r.targetTitle ? ` about “${String(r.targetTitle).slice(0, 60)}”` : ""}${note ? ": " + note : ""}`);
+      const upd = {status, resolution:note || "", resolvedBy:session.uid, resolvedByName:session.name, resolvedAt:SVTS(), logId};
+      b.update(ref, upd); await b.commit();
+      Object.assign(r, {status, resolution:note || "", resolvedByName:session.name, resolvedAt:Date.now()}); draw();
+    }catch(ex){ console.error(ex); msg(admErr(ex)); }
+  });
+  function draw(){
+    const list = $("rlist"); if(!list) return;
+    const rows = f.rows.filter(r => (f.st === "all" || r.status === f.st) && (f.kind === "all" || r.kind === f.kind) && (!f.reason || r.reason === f.reason));
+    $("rcount").textContent = `${rows.length} of ${f.rows.length} loaded${f.done ? " (all reports)" : ""}.`;
+    list.innerHTML = rows.map(r => {
+      const when = tms(r.createdAt), txt = r.kind === "question" ? String(r.detail || "").split(" || ")[0] : r.targetTitle;
+      return `<div class="arow" style="align-items:flex-start"><div class="nm" style="white-space:normal">
+        <span class="badge ${r.status === "open" ? "draft" : r.status === "resolved" ? "live" : "retired"}">${esc(r.status)}</span> <b>${r.kind === "quiz" ? "Quiz" : "Question"}</b> · ${esc(REPORT_REASONS[r.reason] || r.reason)}
+        <span class="sub2" style="white-space:normal">${esc(txt || r.targetId)}</span>
+        ${r.note ? `<span class="sub2" style="white-space:normal">“${esc(r.note)}”</span>` : ""}
+        <span class="sub2">Reported ${when ? ago(when) : "just now"} by ${esc(r.reporterName || "a player")}${r.status !== "open" && r.resolvedByName ? ` · ${esc(r.status)} by ${esc(r.resolvedByName)}${r.resolution ? `: ${esc(r.resolution)}` : ""}` : ""}</span></div>
+        <div class="abtns">${r.status === "open" ? `<button class="ghost sm" data-rs="${esc(r.id)}">Resolve</button><button class="ghost sm" data-ds="${esc(r.id)}">Dismiss</button>` : `<button class="ghost sm" data-ro="${esc(r.id)}">Reopen</button>`}
+        ${r.kind === "quiz" && ACAN.mod() ? `<button class="ghost sm" data-oq="${esc(r.targetId)}">Open quiz</button>` : ""}
+        ${r.kind === "question" && ACAN.bank() ? `<button class="ghost sm" data-fb="${esc(r.id)}">Find in bank</button>` : ""}</div></div>`;
+    }).join("") || `<p class="note" style="margin:8px 0 0">${f.loading ? "Loading…" : "No reports match."}</p>`;
+    const find = id => f.rows.find(r => r.id === id);
+    list.querySelectorAll("[data-rs],[data-ds]").forEach(b => b.onclick = async () => {
+      if(b.disabled) return; b.disabled = true;
+      const r = find(b.dataset.rs || b.dataset.ds), status = b.dataset.rs ? "resolved" : "dismissed";
+      const a = await admAsk({title:status === "resolved" ? "Resolve this report" : "Dismiss this report", body:"Optionally add a note about what you did.", ok:status === "resolved" ? "Resolve" : "Dismiss", field:{label:"Note (optional)", long:true, max:300}});
+      if(a) setStatus(r, status, a.text); else b.disabled = false;
+    });
+    list.querySelectorAll("[data-ro]").forEach(b => b.onclick = () => setStatus(find(b.dataset.ro), "open", ""));
+    list.querySelectorAll("[data-oq]").forEach(b => b.onclick = () => showAdmin("quizzes", {stats:b.dataset.oq}));
+    list.querySelectorAll("[data-fb]").forEach(b => b.onclick = () => { const r = find(b.dataset.fb); AS.qb.find = String(r.detail || "").split(" || ")[0].slice(0, 50); AS.qb.st = "all"; AS.qb.cat = ""; showAdmin("bank"); });
+    $("rmore").innerHTML = f.done ? "" : `<button class="ghost" id="rmoreb" style="margin-top:10px;width:100%">Load more</button>`;
+    const mb = $("rmoreb"); if(mb) mb.onclick = () => load(false);
+  }
+  $("rst").onchange = e => { f.st = e.target.value; draw(); };
+  if($("rkind")) $("rkind").onchange = e => { f.kind = e.target.value; draw(); };
+  $("rrs").onchange = e => { f.reason = e.target.value; draw(); };
+  if(!f.rows.length && !f.done){ draw(); load(true); } else draw();
+}
+
+/* ---------------- Administration: players ---------------- */
+async function tabPlayers(box, sub, live){
+  if(sub && sub.uid) return playerDetail(box, sub.uid, live);
+  const f = AS.pl;
+  box.innerHTML = `
+    <p class="sub" style="margin:0 0 12px">Find a player by display name (the start of it) or by account id.</p>
+    <form id="psf" class="atools" novalidate><label class="fld" style="margin:0;flex:1 1 220px">Search<input id="pq" value="${esc(f.q)}" maxlength="40" placeholder="Name or account id" autocomplete="off"></label><button class="primary sm" type="submit">Search</button></form>
+    <div class="err" id="perr" role="alert"></div><div id="pres"></div>`;
+  const show = () => {
+    $("pres").innerHTML = f.res === null ? "" : f.res.length ? f.res.map(r => `<div class="arow"><div class="nm">${esc(r.name)}<span class="sub2">Rating ${r.rating} · ${r.wins}W ${r.losses}L ${r.draws}D</span></div><button class="ghost sm" data-u="${esc(r.uid)}">Open</button></div>`).join("")
+      : `<p class="note">No players found. Names are matched from the start, ignoring capitals.</p>`;
+    $("pres").querySelectorAll("[data-u]").forEach(b => b.onclick = () => showAdmin("players", {uid:b.dataset.u}));
+  };
+  $("psf").onsubmit = e => { e.preventDefault(); admBusy($("psf").querySelector("button"), async () => {
+    $("perr").textContent = ""; const t = $("pq").value.trim(); f.q = t;
+    if(t.length < 2){ $("perr").textContent = "Type at least 2 characters."; return; }
+    try{
+      let docs;
+      if(/^[A-Za-z0-9]{20,36}$/.test(t)){ const d = await fcol("players").doc(t).get(); docs = d.exists ? [d] : []; }
+      else { const s = t.toLowerCase(); docs = (await fcol("players").where("nameLower", ">=", s).where("nameLower", "<", s + "").limit(20).get()).docs; }
+      f.res = docs.map(d => { const x = d.data(); return {uid:d.id, name:String(x.name || "Player"), rating:x.rating || 0, wins:x.wins || 0, losses:x.losses || 0, draws:x.draws || 0}; });
+      show();
+    }catch(ex){ console.error(ex); $("perr").textContent = admErr(ex); }
+  }); };
+  show();
+}
+
+// Everything is read straight from the database. No email addresses: the page can't see them.
+async function playerDetail(box, uid, live){
+  box.innerHTML = `<button class="linkbtn back" id="bk" style="margin:0 0 10px">← Players</button><p class="note">Loading…</p>`;
+  $("bk").onclick = () => showAdmin("players");
+  let P, R, H, W, N, L;
+  try{
+    [P, R, H, W, N, L] = await Promise.all([fcol("players").doc(uid).get(), fcol("restrictions").doc(uid).get(), fcol("lbHidden").doc(uid).get(),
+      fcol("warnings").where("toUid", "==", uid).limit(30).get(), fcol("playerNotes").where("uid", "==", uid).limit(50).get(),
+      fcol("adminLog").where("target", "==", "player:" + uid).limit(30).get()]);
+  }catch(ex){ console.error(ex); box.innerHTML = `<button class="linkbtn back" id="bk" style="margin:0 0 10px">← Players</button><div class="err">${esc(admErr(ex))}</div>`; $("bk").onclick = () => showAdmin("players"); return; }
+  if(!live()) return;
+  if(!P.exists){ box.innerHTML = `<button class="linkbtn back" id="bk" style="margin:0 0 10px">← Players</button><p class="sub">That player doesn't exist.</p>`; $("bk").onclick = () => showAdmin("players"); return; }
+  const x = P.data(), name = String(x.name || "Player"), t = tierOf(x.rating || 800);
+  const res = R.exists ? R.data() : null, blocked = !!(res && res.publish && (!res.untilMs || res.untilMs > Date.now()));
+  const hid = H.exists && H.data().hidden === true;
+  const warns = W.docs.map(d => d.data()).sort((a, b) => tms(b.ts) - tms(a.ts));
+  const notes = N.docs.map(d => Object.assign({id:d.id}, d.data())).sort((a, b) => tms(b.ts) - tms(a.ts));
+  const logs = L.docs.map(d => d.data()).sort((a, b) => tms(b.ts) - tms(a.ts));
+  const games = Array.isArray(x.games) ? x.games.slice(0, 10) : [], hist = Array.isArray(x.history) ? x.history : [];
+  box.innerHTML = `
+    <button class="linkbtn back" id="bk" style="margin:0 0 10px">← Players</button>
+    <h2 class="fhead" style="margin-top:0">${esc(name)}</h2>
+    <p class="note" style="margin:0 0 10px">Account id <code>${esc(uid)}</code>${x.updatedAt ? ` · last saved ${ago(tms(x.updatedAt))}` : ""}</p>
+    <div class="pgrid"><div class="stat"><b>${x.rating || 0}</b><span>${esc(t.name)}</span></div><div class="stat"><b>${x.wins || 0}-${x.losses || 0}-${x.draws || 0}</b><span>Won-lost-drawn</span></div>
+      <div class="stat"><b>${(x.streak && x.streak.count) || 0}</b><span>Day streak (best ${(x.streak && x.streak.best) || 0})</span></div><div class="stat"><b>${Array.isArray(x.days) ? x.days.length : 0}</b><span>Days played</span></div></div>
+    <div class="fhead">Account status</div>
+    <div class="arow"><div class="nm">Publishing quizzes<span class="sub2">${blocked ? `<span class="badge retired">Restricted</span> ${res.untilMs ? "until " + new Date(res.untilMs).toLocaleDateString() : "with no end date"}${res.reason ? ` · ${esc(res.reason)}` : ""} (by ${esc(res.byName || "an admin")})` : `<span class="badge live">Allowed</span>${res && res.publish === false ? " · restriction lifted" : ""}`}</span></div>
+      <button class="ghost sm" id="pres">${blocked ? "Lift restriction" : "Restrict publishing"}</button></div>
+    <div class="arow"><div class="nm">Leaderboard<span class="sub2">${hid ? `<span class="badge retired">Hidden</span> from the leaderboard` : `<span class="badge live">Shown</span>`}</span></div><button class="ghost sm" id="plb">${hid ? "Show on leaderboard" : "Hide from leaderboard"}</button></div>
+    <p class="note">Quizerion has no account suspension. The restriction only stops this player publishing or editing quizzes. Hiding from the leaderboard is a display setting only: the player can still play and their profile stays readable to other players.</p>
+    <div class="err" id="dmsg" role="alert"></div>
+    <div class="fhead">Warnings (${warns.length})</div>
+    <div class="actions" style="justify-content:flex-start;margin:0 0 6px"><button class="ghost sm" id="pwarn">Send a warning</button></div>
+    ${warns.map(w => `<div class="arow"><div class="nm" style="white-space:normal">${esc(w.text)}<span class="sub2">${w.ts ? ago(tms(w.ts)) : "just now"} by ${esc(w.byName || "an admin")} · ${w.ack ? "seen by the player" : "not seen yet"}</span></div></div>`).join("") || `<p class="note">No warnings.</p>`}
+    <div class="fhead">Private notes (${notes.length})</div>
+    <div class="actions" style="justify-content:flex-start;margin:0 0 6px"><button class="ghost sm" id="pnote">Add a note</button></div>
+    ${notes.map(n => `<div class="arow"><div class="nm" style="white-space:normal">${esc(n.text)}<span class="sub2">${n.ts ? ago(tms(n.ts)) : "just now"} by ${esc(n.byName || "an admin")}</span></div>${n.byUid === session.uid || ACAN.owner() ? `<button class="ghost sm" data-dn="${esc(n.id)}">Delete</button>` : ""}</div>`).join("") || `<p class="note">No notes. Only moderators can see notes, never the player.</p>`}
+    <div class="fhead">Recent games</div>
+    ${hist.length ? hist.slice(0, 8).map(h => `<div class="arow"><div class="nm">vs ${esc(h.bot)}</div><span class="rt2">${h.result === "win" ? "Won" : h.result === "loss" ? "Lost" : "Drew"} ${h.delta >= 0 ? "+" : ""}${h.delta}</span></div>`).join("") : `<p class="note">No rated duels yet.</p>`}
+    ${games.length ? `<div class="fhead">Latest activity</div>` + games.map(g => `<div class="arow"><div class="nm">${esc(g.title || g.mode || "Game")}</div><span class="rt2">${g.result ? esc(g.result) : g.place ? `#${g.place}${g.of ? " of " + g.of : ""}` : ""}${g.t ? " · " + ago(g.t) : ""}</span></div>`).join("") : ""}
+    <div class="fhead">Moderation history</div>
+    ${logs.map(l => `<div class="arow"><div class="nm" style="white-space:normal">${esc(l.action)}<span class="sub2" style="white-space:normal">${esc(l.detail || "")} · ${esc(l.adminName || "")}, ${l.ts ? ago(tms(l.ts)) : ""}</span></div></div>`).join("") || `<p class="note">No moderation actions recorded for this player.</p>`}`;
+  $("bk").onclick = () => showAdmin("players");
+  const dmsg = (t, ok) => { const e = $("dmsg"); if(e){ e.textContent = t || ""; e.style.color = ok ? "var(--good)" : ""; } };
+  const again = m => showAdmin("players", {uid, msg:m});
+  const act = (btn, fn) => btn.onclick = () => admBusy(btn, async () => { dmsg(""); try{ await fn(); }catch(ex){ console.error(ex); dmsg(admErr(ex)); } });
+  act($("pwarn"), async () => {
+    const a = await admAsk({title:`Warn ${name}`, body:"The player sees this message the next time they open their dashboard. It is private to them and the moderators.", ok:"Send warning", field:{label:"Message", long:true, max:300, required:true}});
+    if(!a) return;
+    const b = fb.fs.batch(), logId = logEntry(b, "player.warn", "player:" + uid, `Warned ${name}: ${a.text.slice(0, 200)}`);
+    b.set(fcol("warnings").doc(), {toUid:uid, toName:name, text:a.text, byUid:session.uid, byName:session.name, ts:SVTS(), ack:false, logId});
+    await b.commit(); again("Warning sent.");
+  });
+  act($("pnote"), async () => {
+    const a = await admAsk({title:`Note about ${name}`, body:"Only moderators can see notes.", ok:"Save note", field:{label:"Note", long:true, max:1000, required:true}});
+    if(!a) return;
+    const b = fb.fs.batch(), logId = logEntry(b, "player.note", "player:" + uid, `Added a private note about ${name}`);
+    b.set(fcol("playerNotes").doc(), {uid, text:a.text, byUid:session.uid, byName:session.name, ts:SVTS(), logId});
+    await b.commit(); again("Note saved.");
+  });
+  box.querySelectorAll("[data-dn]").forEach(btn => act(btn, async () => {
+    const a = await admAsk({title:"Delete this note?", ok:"Delete", danger:true}); if(!a) return;
+    const id = btn.dataset.dn, b = fb.fs.batch();
+    logEntry(b, "player.note.delete", "player:" + uid, `Deleted a private note about ${name}`, "deln_" + id);
+    b.delete(fcol("playerNotes").doc(id)); await b.commit(); again("Note deleted.");
+  }));
+  act($("pres"), async () => {
+    const ref = fcol("restrictions").doc(uid), b = fb.fs.batch();
+    if(blocked){
+      const a = await admAsk({title:"Lift the publishing restriction?", body:`${esc(name)} will be able to publish and edit quizzes again.`, ok:"Lift"}); if(!a) return;
+      const logId = logEntry(b, "player.unrestrict", "player:" + uid, `Lifted the publishing restriction on ${name}`);
+      b.set(ref, {publish:false, untilMs:0, reason:"", byUid:session.uid, byName:session.name, ts:SVTS(), name, logId});
+    } else {
+      const a = await admAsk({title:`Restrict ${name} from publishing quizzes`, body:"They can still play. This is enforced by the database, so it can't be bypassed from the site.", ok:"Restrict", danger:true,
+        field:{label:"Reason (the player can see it)", max:200}, select:{label:"For how long", value:"7", options:[["1", "1 day"], ["7", "7 days"], ["30", "30 days"], ["0", "No end date"]]}});
+      if(!a) return;
+      const untilMs = a.sel === "0" ? 0 : Date.now() + (+a.sel) * 86400000;
+      const logId = logEntry(b, "player.restrict", "player:" + uid, `Restricted ${name} from publishing${untilMs ? " for " + a.sel + " day(s)" : ""}${a.text ? ": " + a.text : ""}`);
+      b.set(ref, {publish:true, untilMs, reason:a.text, byUid:session.uid, byName:session.name, ts:SVTS(), name, logId});
+    }
+    await b.commit(); again(blocked ? "Restriction lifted." : "Restriction set.");
+  });
+  act($("plb"), async () => {
+    const b = fb.fs.batch(), logId = logEntry(b, hid ? "player.lbshow" : "player.lbhide", "player:" + uid, `${hid ? "Showed" : "Hid"} ${name} ${hid ? "on" : "from"} the leaderboard`);
+    b.set(fcol("lbHidden").doc(uid), {hidden:!hid, name, byUid:session.uid, byName:session.name, ts:SVTS(), logId});
+    await b.commit(); boardCache = null; again(hid ? "Shown on the leaderboard." : "Hidden from the leaderboard.");
+  });
+  if(AS.pmsg){ dmsg(AS.pmsg, true); AS.pmsg = ""; }
+}
+
+/* ---------------- Administration: site ---------------- */
+// siteConfig/main {announcement:{id,text,level,active,at}, maintenance:{on,message}, features:{online,party,duel2v2,friends,quizzes}}
+const FEATURES = [["online", "Online 1v1 duels, room codes and friend challenges"], ["party", "Parties"], ["duel2v2", "2v2 duels and matchmaking"], ["friends", "The Friends page and friend requests"], ["quizzes", "Publishing community quizzes"]];
+let CFG = {announcement:null, maintenance:{on:false, message:""}, features:{}, ver:0}, CFG_T = 0;
+const featOn = k => !CFG.features || CFG.features[k] !== false;
+const maintOn = () => !!(CFG.maintenance && CFG.maintenance.on);
+async function cfgLoad(force){
+  if(!(CLOUD && fb)) return;
+  if(!force && Date.now() - CFG_T < 60000) return;
+  try{
+    const s = await Promise.race([fcol("siteConfig").doc("main").get(), new Promise((_, no) => setTimeout(() => no(new Error("timeout")), 6000))]);
+    const d = s.exists ? s.data() : {};
+    CFG = {announcement:d.announcement || null, maintenance:d.maintenance || {on:false, message:""}, features:d.features || {}, ver:d.ver | 0};
+    CFG_T = Date.now();
+  }catch(e){ console.warn("site config", e); }
+}
+async function cfgMutate(fn, action, detail){
+  const ref = fcol("siteConfig").doc("main");
+  let out = null;
+  await fb.fs.runTransaction(async tx => {
+    const s = await tx.get(ref), d = s.exists ? s.data() : {};
+    const next = {};
+    ["announcement", "maintenance", "features"].forEach(k => { if(d[k] !== undefined) next[k] = JSON.parse(JSON.stringify(d[k])); });
+    const r = fn(next);
+    if(r === false) throw new Error("nochange");
+    const logId = logEntry(tx, action, "siteConfig", typeof r === "string" ? r : detail);
+    out = Object.assign(next, {ver:(d.ver | 0) + 1, updatedMs:Date.now(), updatedBy:session.uid, logId});
+    tx.set(ref, out);
+  });
+  CFG = {announcement:out.announcement || null, maintenance:out.maintenance || {on:false, message:""}, features:out.features || {}, ver:out.ver}; CFG_T = Date.now();
+}
+async function tabSite(box, sub, live){
+  box.innerHTML = '<p class="note">Loading…</p>';
+  await cfgLoad(true); if(!live()) return;
+  const a = CFG.announcement || {}, m = CFG.maintenance || {}, owner = ACAN.owner();
+  box.innerHTML = `
+    <div class="fhead" style="margin-top:0">Announcement</div>
+    <p class="note" style="margin:0 0 8px">Shown at the top of every signed-in player's dashboard. ${a.active ? `<b>Currently live.</b>` : "Nothing is live right now."}</p>
+    <label class="fld">Message<textarea id="atext" rows="3" maxlength="300" placeholder="For example: New questions were added this week!">${esc(a.text || "")}</textarea></label>
+    <label class="fld">Style<select id="alvl"><option value="info"${a.level !== "warn" ? " selected" : ""}>Information</option><option value="warn"${a.level === "warn" ? " selected" : ""}>Warning</option></select></label>
+    <div class="actions" style="justify-content:flex-start"><button class="primary sm" id="apub">${a.active ? "Update announcement" : "Publish announcement"}</button>${a.active ? `<button class="ghost sm" id="arem">Remove announcement</button>` : ""}</div>
+    <div class="err" id="amsg1" role="alert"></div>
+    <div class="fhead">Maintenance mode</div>
+    <p class="note" style="margin:0 0 8px">When on, nobody can start a new 1v1 match, party or 2v2 game, and new tickets are refused by the database. Games already running finish normally. Solo play, bots, friends and quizzes keep working. ${m.on ? "<b>It is on now.</b>" : "It is off."}</p>
+    ${owner ? `<label class="fld">Message to players (optional)<input id="mmsg" maxlength="200" value="${esc(m.message || "")}" placeholder="Back in about 20 minutes"></label>
+      <div class="actions" style="justify-content:flex-start"><button class="primary sm${m.on ? "" : " danger"}" id="mtog">${m.on ? "Turn maintenance mode off" : "Turn maintenance mode on"}</button></div>` : `<p class="note">Only owners can change this.</p>`}
+    <div class="fhead">Feature switches</div>
+    <p class="note" style="margin:0 0 8px">Turn features off without updating the site. The database refuses the matching actions while a feature is off. Games already running finish normally.</p>
+    ${FEATURES.map(([k, t]) => `<label class="chk" style="margin:0 0 8px"><input type="checkbox" data-ft="${k}"${featOn(k) ? " checked" : ""}${owner ? "" : " disabled"}> ${esc(t)}</label>`).join("")}
+    ${owner ? `<div class="actions" style="justify-content:flex-start"><button class="primary sm" id="fsave">Save feature switches</button></div>` : `<p class="note">Only owners can change these.</p>`}
+    <div class="err" id="amsg2" role="alert"></div>
+    <p class="note">Players pick up changes when they open or refresh the site, within about a minute.</p>`;
+  const msg = (id, t, ok) => { const e = $(id); if(e){ e.textContent = t || ""; e.style.color = ok ? "var(--good)" : ""; } };
+  $("apub").onclick = e => admBusy(e.target, async () => {
+    msg("amsg1", ""); const text = $("atext").value.trim();
+    if(!text){ msg("amsg1", "Write a message first."); return; }
+    try{ await cfgMutate(c => { c.announcement = {id:Date.now().toString(36), text, level:$("alvl").value, active:true, at:Date.now()}; }, "site.announce", `Published an announcement: ${text.slice(0, 200)}`); showAdmin("site"); }
+    catch(ex){ console.error(ex); msg("amsg1", admErr(ex)); }
+  });
+  if($("arem")) $("arem").onclick = e => admBusy(e.target, async () => {
+    try{ await cfgMutate(c => { c.announcement = {id:(c.announcement && c.announcement.id) || "", text:"", level:"info", active:false, at:Date.now()}; }, "site.announce.remove", "Removed the announcement"); showAdmin("site"); }
+    catch(ex){ console.error(ex); msg("amsg1", admErr(ex)); }
+  });
+  if($("mtog")) $("mtog").onclick = e => admBusy(e.target, async () => {
+    const on = !m.on;
+    const r = await admAsk({title:on ? "Turn maintenance mode on?" : "Turn maintenance mode off?", body:on ? "Nobody will be able to start new online games until you turn it off." : "Players can start online games again.", ok:on ? "Turn on" : "Turn off", danger:on, reauth:true});
+    if(!r) return;
+    try{ await cfgMutate(c => { c.maintenance = {on, message:$("mmsg").value.trim().slice(0, 200)}; }, "site.maintenance", `Maintenance mode ${on ? "on" : "off"}${$("mmsg").value.trim() ? ": " + $("mmsg").value.trim() : ""}`); showAdmin("site"); }
+    catch(ex){ console.error(ex); msg("amsg2", admErr(ex)); }
+  });
+  if($("fsave")) $("fsave").onclick = e => admBusy(e.target, async () => {
+    const feats = {}; box.querySelectorAll("[data-ft]").forEach(c => { feats[c.dataset.ft] = c.checked; });
+    const off = Object.keys(feats).filter(k => !feats[k]);
+    const r = await admAsk({title:"Save feature switches?", body:off.length ? `These will be turned off: ${esc(off.join(", "))}.` : "Every feature will be on.", ok:"Save", danger:!!off.length, reauth:true});
+    if(!r) return;
+    try{ await cfgMutate(c => { c.features = feats; }, "site.features", off.length ? `Features off: ${off.join(", ")}` : "All features on"); showAdmin("site"); }
+    catch(ex){ console.error(ex); msg("amsg2", admErr(ex)); }
+  });
+}
+
+/* ---------------- Administration: administrators and activity log ---------------- */
+async function tabAdmins(box, sub, live){
+  box.innerHTML = '<p class="note">Loading…</p>';
+  let docs;
+  try{ docs = (await fcol("admins").limit(100).get()).docs; }catch(ex){ console.error(ex); box.innerHTML = `<div class="err">${esc(admErr(ex))}</div>`; return; }
+  if(!live()) return;
+  const rows = docs.map(d => { const x = d.data(); return {uid:d.id, name:String(x.name || ""), role:x.role === undefined ? "owner" : x.role, legacy:x.role === undefined, since:tms(x.addedMs || x.createdMs || x.since)}; })
+    .sort((a, b) => (a.role === "owner" ? 0 : 1) - (b.role === "owner" ? 0 : 1) || a.name.localeCompare(b.name));
+  box.innerHTML = `
+    <p class="sub" style="margin:0 0 12px">Everyone with admin access. Roles: <b>Owner</b> can do everything. <b>Moderator</b> handles quizzes, reports, players and announcements. <b>Editor</b> manages questions.</p>
+    ${rows.map(r => `<div class="arow"><div class="nm">${esc(r.name || "(no name field)")}${r.uid === session.uid ? " (you)" : ""}<span class="sub2">${ROLES[r.role] ? `<span class="badge ${r.role === "owner" ? "live" : "draft"}">${ROLES[r.role]}</span>` : `<span class="badge retired">Unknown role “${esc(r.role)}”: no access</span>`}${r.legacy ? " · no role field, so treated as owner" : ""}${r.since ? " · added " + new Date(r.since).toLocaleDateString() : ""} · <code>${esc(r.uid)}</code></span></div></div>`).join("")}
+    <div class="fhead">Adding or removing an administrator</div>
+    <p class="note">This is done by hand in the Firebase console, never from the site, so nobody can promote themselves. The database refuses every write to <code>admins</code>.</p>
+    <ol class="note" style="padding-left:20px;line-height:1.6">
+      <li><b>Add:</b> Firestore Database → Data → <code>admins</code> → Add document. Document ID = the person's User UID (Authentication → Users). Add a string field <code>role</code> set to <code>owner</code>, <code>moderator</code> or <code>editor</code>, and a string field <code>name</code>.</li>
+      <li><b>Change a role:</b> edit the <code>role</code> field. It applies on their next save or reload.</li>
+      <li><b>Remove:</b> delete their document. Every admin write is checked against it, so their next change is refused straight away, even if their page is still open.</li>
+    </ol>`;
+}
+
+async function tabLog(box, sub, live){
+  const f = AS.lg;
+  box.innerHTML = `
+    <p class="sub" style="margin:0 0 12px">Every admin change, with who made it and when. Entries are written together with the change and can never be edited or deleted.</p>
+    <div class="atools">
+      <label class="fld" style="margin:0;flex:2 1 180px">Search loaded entries<input id="lfind" value="${esc(f.find)}" placeholder="Admin, action, target or detail"></label>
+      <label class="fld" style="margin:0;flex:1 1 150px">Type<select id="lty"><option value="">All</option>${["qb", "quiz", "report", "player", "site"].map(k => `<option value="${k}"${f.type === k ? " selected" : ""}>${{qb:"Question bank", quiz:"Quizzes", report:"Reports", player:"Players", site:"Site"}[k]}</option>`).join("")}</select></label>
+    </div>
+    <div class="err" id="lmsg" role="alert"></div><p class="note" id="lcount"></p><div id="llist"></div><div id="lmore"></div>`;
+  const load = async reset => {
+    if(f.loading) return; f.loading = true;
+    if(reset){ f.rows = []; f.cursor = null; f.done = false; }
+    try{
+      let q = fcol("adminLog").orderBy("ts", "desc").limit(30);
+      if(f.cursor) q = q.startAfter(f.cursor);
+      const s = await q.get();
+      s.docs.forEach(d => { if(!f.rows.some(r => r.id === d.id)) f.rows.push(Object.assign({id:d.id}, d.data())); });
+      if(s.docs.length) f.cursor = s.docs[s.docs.length - 1];
+      if(s.docs.length < 30) f.done = true;
+    }catch(ex){ console.error(ex); const e = $("lmsg"); if(e) e.textContent = admErr(ex); }
+    f.loading = false;
+    if(live()) draw();
+  };
+  function draw(){
+    const list = $("llist"); if(!list) return;
+    const q = qNorm(f.find);
+    const rows = f.rows.filter(r => (!f.type || String(r.action).startsWith(f.type + ".")) && (!q || qNorm([r.adminName, r.action, r.target, r.detail].join(" ")).includes(q)));
+    $("lcount").textContent = `${rows.length} of ${f.rows.length} loaded${f.done ? " (all entries)" : ""}.`;
+    list.innerHTML = rows.map(r => `<div class="arow" style="align-items:flex-start"><div class="nm" style="white-space:normal"><b>${esc(r.action)}</b> <span class="note">${esc(r.target)}</span>
+      <span class="sub2" style="white-space:normal">${esc(r.detail || "")}</span><span class="sub2">${r.ts ? new Date(tms(r.ts)).toLocaleString() : "just now"} · ${esc(r.adminName || "")} (${esc(ROLES[r.role] || r.role || "")})</span></div></div>`).join("")
+      || `<p class="note" style="margin:8px 0 0">${f.loading ? "Loading…" : "No entries."}</p>`;
+    $("lmore").innerHTML = f.done ? "" : `<button class="ghost" id="lmoreb" style="margin-top:10px;width:100%">Load more</button>`;
+    const mb = $("lmoreb"); if(mb) mb.onclick = () => load(false);
+  }
+  $("lfind").oninput = e => { f.find = e.target.value; draw(); };
+  $("lty").onchange = e => { f.type = e.target.value; draw(); };
+  load(true);
+}
+
+/* ---------------- Administration: overview and dashboard ---------------- */
+async function tabOverview(box, sub, live){
+  const cap = {owner:["Everything below, including maintenance mode and feature switches"], moderator:["Quizzes: review, hide, feature, delete", "Reports, warnings, private notes", "Player search, details, publishing restrictions, leaderboard hiding", "Announcements, administrator list, activity log"], editor:["Question bank: add, edit, import, backups, fields, built-in questions, undo", "Question reports"]}[ADM.role] || [];
+  box.innerHTML = `
+    <p class="sub" style="margin:0 0 12px">You are signed in as <b>${esc(session.name)}</b> with the <b>${ROLES[ADM.role]}</b> role.</p>
+    <div class="pgrid" id="ovg"></div>
+    <div class="fhead">What you can do</div>
+    <ul class="note" style="padding-left:20px;line-height:1.6;margin:0">${cap.map(c => `<li>${esc(c)}</li>`).join("")}</ul>
+    <div id="ovx"></div>`;
+  const stat = (b, s, go) => `<div class="stat"${go ? ` data-go="${go}" style="cursor:pointer"` : ""}><b>${b}</b><span>${s}</span></div>`;
+  const g = $("ovg");
+  const cards = [];
+  if(ACAN.bank()){ await qbLoad(true); const liveN = QB.qs.filter(x => x.status === "live").length;
+    cards.push(stat(QUESTIONS.length, `Questions in games (${liveN} added)`, "bank")); }
+  cards.push(stat(maintOn() ? "On" : "Off", "Maintenance mode", "site"), stat(FEATURES.filter(([k]) => !featOn(k)).length, "Features switched off", "site"));
+  g.innerHTML = cards.join("");
+  g.querySelectorAll("[data-go]").forEach(c => c.onclick = () => showAdmin(c.dataset.go));
+  if(ACAN.reports()){
+    try{
+      const q = ADM.role === "editor" ? fcol("reports").where("kind", "==", "question").limit(100) : fcol("reports").orderBy("createdAt", "desc").limit(100);
+      const s = await q.get(); if(!live()) return;
+      const open = s.docs.filter(d => d.data().status === "open").length;
+      g.insertAdjacentHTML("beforeend", stat(open + (s.size >= 100 ? "+" : ""), "Open reports", "reports"));
+      g.lastElementChild.onclick = () => showAdmin("reports");
+    }catch(ex){ console.warn("overview reports", ex); }
+  }
+  if(ACAN.mod()){
+    try{
+      const s = await fcol("adminLog").orderBy("ts", "desc").limit(5).get(); if(!live()) return;
+      $("ovx").innerHTML = `<div class="fhead">Recent activity</div>` + (s.docs.map(d => { const r = d.data(); return `<div class="arow"><div class="nm" style="white-space:normal"><b>${esc(r.action)}</b> ${esc(r.detail || "")}<span class="sub2">${r.ts ? ago(tms(r.ts)) : "just now"} · ${esc(r.adminName || "")}</span></div></div>`; }).join("") || `<p class="note">Nothing yet.</p>`);
+    }catch(ex){ console.warn("overview log", ex); }
+  }
+}
+
+let AS = {tab:"overview", tok:0,
+  qb:{find:"", st:"all", cat:"", shown:QB_PAGE, sel:new Set()}, bi:{find:"", st:"all", cat:"", shown:50},
+  qz:{find:"", show:"all", sort:"new", rows:[], cursor:null, done:false, loading:false},
+  rp:{st:"open", kind:"all", reason:"", rows:[], cursor:null, done:false, loading:false},
+  pl:{q:"", res:null}, lg:{find:"", type:"", rows:[], cursor:null, done:false, loading:false}, pmsg:""};
+const ATABS = [["overview", "Overview", () => true, tabOverview], ["bank", "Question bank", () => ACAN.bank(), tabBank], ["quizzes", "Community quizzes", () => ACAN.mod(), tabQuizzes],
+  ["players", "Players", () => ACAN.mod(), tabPlayers], ["reports", "Reports", () => ACAN.reports(), tabReports], ["site", "Site", () => ACAN.mod(), tabSite],
+  ["admins", "Administrators", () => ACAN.mod(), tabAdmins], ["log", "Activity log", () => ACAN.mod(), tabLog]];
+
+async function showAdmin(tab, sub, msg){
+  if(!friendsOn()) return showDash();
+  clearTimers(); D = null; updateChip();
+  const role = await adminCheck(); if(!role) return showDash();
+  const tabs = ATABS.filter(t => t[2]());
+  const cur = tabs.find(t => t[0] === (tab || "overview")) || tabs[0];
+  AS.tab = cur[0];
+  const tok = ++AS.tok;
+  if(msg) sub = Object.assign({}, sub || {}, {msg});
+  if(!document.getElementById("abody") || !document.getElementById("anav")){
+    app.innerHTML = `
+    <section class="panel adm">
+      <button class="linkbtn back" id="adash" style="margin:0 0 8px">← Dashboard</button>
+      <h1 style="margin:0 0 4px">Administration</h1>
+      <p class="note" style="margin:0 0 14px">${ROLES[role]} · every change is recorded in the activity log</p>
+      <nav class="anav" id="anav" aria-label="Administration sections"></nav>
+      <div id="abody"></div>
+    </section>`;
+    $("adash").onclick = showDash;
+  }
+  $("anav").innerHTML = tabs.map(t => `<button class="tab" role="tab" data-t="${t[0]}" aria-selected="${t[0] === cur[0]}">${t[1]}</button>`).join("");
+  $("anav").querySelectorAll("[data-t]").forEach(b => b.onclick = () => {
+    Object.assign(AS.qz, {rows:[], cursor:null, done:false}); Object.assign(AS.rp, {rows:[], cursor:null, done:false}); AS.pl.res = null;   // reload lists when opening a tab
+    showAdmin(b.dataset.t);
+  });
+  const box = $("abody");
+  box.oninput = box.onchange = null;
+  box.innerHTML = '<p class="note">Loading…</p>';
+  const lv = () => AS.tok === tok && box.isConnected;
+  try{ await cur[3](box, sub || null, lv); }catch(ex){ console.error(ex); if(lv()) box.innerHTML = `<div class="err">${esc(admErr(ex))}</div>`; }
+  if(sub && sub.msg && lv() && cur[0] !== "bank"){ const n = document.createElement("p"); n.className = "note"; n.style.color = "var(--good)"; n.setAttribute("role", "status"); n.textContent = sub.msg; box.prepend(n); }
+}
+
+/* ---------------- Player-facing: announcements, switches, warnings, reports ---------------- */
+// Only what players need to see moderation work. The database enforces all of it: this page just explains it.
+const GAME_FEATS = new Set(["online", "party", "duel2v2"]);   // maintenance mode pauses these
+const FEAT_OF = new Map([[startQuick, "online"], [showFriend, "online"], [showParty, "party"], [show2v2Hub, "duel2v2"], [showFriends, "friends"]]);
+const featBlocked = f => !featOn(f) || (GAME_FEATS.has(f) && maintOn());
+const annKey = id => "quizerion.annc." + id;
+const annDismissed = id => { try{ return lsGet(annKey(id)) === "1"; }catch(e){ return false; } };
+function bannersHTML(){
+  let h = "";
+  if(maintOn()) h += `<div class="annc warn" role="status"><span><b>Maintenance.</b> New online games are paused${CFG.maintenance.message ? ": " + esc(CFG.maintenance.message) : ""}. Games already running can finish. Solo play, bot duels and quizzes still work.</span></div>`;
+  const a = CFG.announcement;
+  if(a && a.active && a.text && !annDismissed(a.id)) h += `<div class="annc${a.level === "warn" ? " warn" : ""}" role="status" data-aid="${esc(a.id)}"><span>${esc(a.text)}</span><button type="button" class="linkbtn" data-adis style="margin:0;flex:none">Dismiss</button></div>`;
+  return h;
+}
+function applyFeatureUI(){
+  [["m-online", "online"], ["m-friend", "online"], ["m-party", "party"], ["m-2v2", "duel2v2"], ["m-friends", "friends"]].forEach(([id, f]) => {
+    const b = $(id); if(!b) return;
+    const sp = b.querySelector("span:not(.dot)");
+    if(sp && !sp.dataset.orig) sp.dataset.orig = sp.textContent;
+    const off = featBlocked(f);
+    b.disabled = off; b.classList.toggle("off", off);
+    if(sp) sp.textContent = off ? (maintOn() && GAME_FEATS.has(f) ? "Paused for maintenance" : "Not available right now") : sp.dataset.orig;
+  });
+}
+function dashExtras(){
+  const draw = () => {
+    const mc = document.querySelector(".dash .main-col"); if(!mc) return;
+    mc.querySelectorAll(".annc").forEach(n => n.remove());
+    mc.insertAdjacentHTML("afterbegin", bannersHTML());
+    mc.querySelectorAll("[data-adis]").forEach(b => b.onclick = () => { const n = b.closest(".annc"); lsSet(annKey(n.dataset.aid), "1"); n.remove(); });
+    applyFeatureUI();
+  };
+  draw();
+  if(CLOUD && fb && session && session.uid){ cfgLoad().then(() => { if(document.querySelector(".dash")) draw(); }); showWarnings(); }
+}
+
+// A warning from a moderator, shown once until the player confirms they have read it.
+let WARN_T = 0;
+async function showWarnings(){
+  if(!(CLOUD && fb && session && session.uid) || Date.now() - WARN_T < 60000) return;
+  WARN_T = Date.now();
+  try{
+    const s = await fcol("warnings").where("toUid", "==", session.uid).where("ack", "==", false).limit(5).get();
+    if(!s.docs.length || !document.querySelector(".dash")) return;
+    const items = s.docs.map(d => ({ref:d.ref, text:String(d.data().text || "")}));
+    const m = admModal(`<h2>A message from the Quizerion team</h2>${items.map(i => `<p class="sub" style="margin:0 0 10px;white-space:pre-wrap;overflow-wrap:anywhere">${esc(i.text)}</p>`).join("")}
+      <div class="actions" style="justify-content:flex-end"><button class="primary" data-ok>I understand</button></div>`);
+    const ok = m.el.querySelector("[data-ok]"); ok.focus();
+    ok.onclick = async () => {
+      ok.disabled = true;
+      try{ const b = fb.fs.batch(); items.forEach(i => b.update(i.ref, {ack:true, ackAt:SVTS()})); await b.commit(); }catch(e){ console.error("warning ack", e); }
+      m.close();
+    };
+  }catch(e){ console.warn("warnings", e); }
+}
+
+const QUESTION_REASONS = [["wrong_answer", "The marked answer is wrong"], ["unclear", "The question is unclear"], ["duplicate", "Duplicate of another question"], ["offensive", "Offensive or inappropriate"], ["other", "Something else"]];
+const QUIZ_REASONS = [["offensive", "Offensive or inappropriate"], ["spam", "Spam"], ["wrong_answer", "Contains wrong answers"], ["other", "Something else"]];
+// One report per player per item: the report's id is built from the player, the type and the item.
+async function reportDialog(o){
+  if(!friendsOn()) return;
+  const ref = fcol("reports").doc(session.uid + "_" + o.kind + "_" + o.targetId);
+  try{ if((await ref.get()).exists){ showToast("You already reported this. Thank you.", [], 4000); return; } }catch(e){ /* the rules answer again when sending */ }
+  const r = await admAsk({title:o.kind === "quiz" ? "Report this quiz" : "Report this question", body:"A moderator will take a look. Please only report real problems.",
+    ok:"Send report", select:{label:"What's wrong?", value:o.reasons[0][0], options:o.reasons}, field:{label:"Details (optional)", long:true, max:300}});
+  if(!r) return;
+  try{
+    await ref.set({kind:o.kind, targetId:o.targetId, targetTitle:String(o.targetTitle || "").slice(0, 120), detail:String(o.detail || "").slice(0, 400), reason:r.sel, note:r.text,
+      reporterUid:session.uid, reporterName:session.name, status:"open", createdAt:SVTS()});
+    showToast("Thanks. A moderator will take a look.", [], 5000);
+  }catch(e){ console.error("report", e); showToast(e && e.code === "permission-denied" ? "Couldn’t send the report. You may already have reported this." : "Couldn’t send the report. Try again.", [], 5000); }
+}
+function reportQuestionOnScreen(){
+  const t = document.getElementById("qtext"), q = t && t.closest(".q"); if(!t || !q) return;
+  const text = t.textContent.trim(), cat = (q.querySelector(".qhead span:last-child") || {}).textContent || "";
+  const found = QUESTIONS.concat(Object.values(CQ).flatMap(z => z.qs)).find(x => qNorm(x.q) === qNorm(text));
+  const opts = found ? found.options.map((o, i) => (i === found.answer ? "✓ " : "") + o) : [...q.querySelectorAll(".opt span")].map(s => s.textContent);
+  reportDialog({kind:"question", targetId:"x" + qHash(text), targetTitle:cat.trim(), detail:text.slice(0, 200) + " || " + opts.join(" | "), reasons:QUESTION_REASONS});
+}
+// Adds a small "Report a problem" link under every question that is on screen, in every game mode.
+function addReportLinks(){
+  if(!(CLOUD && fb && session && session.uid)) return;
+  const t = document.getElementById("qtext"); if(!t) return;
+  const q = t.closest(".q"); if(!q || q.querySelector(".qreport")) return;
+  const a = document.createElement("button"); a.type = "button"; a.className = "linkbtn qreport"; a.textContent = "Report a problem with this question";
+  a.onclick = reportQuestionOnScreen;
+  q.appendChild(a);
+}
+new MutationObserver(addReportLinks).observe(app, {childList:true, subtree:true});
+
 /* ---------------- Community quizzes ---------------- */
 // quizzes/{id}               a released quiz: title, questions, plays, players
 // quizzes/{id}/plays/{uid}   one small record per player so the creator can see who played
@@ -3339,7 +4756,7 @@ function normQuiz(id, x){
     .map(k => ({q:String(k.q), options:k.o.map(String), answer:k.a, category:String(x.title || "")}));
   if(!qs.length) return null;
   return {id, title:String(x.title || "Untitled"), desc:String(x.desc || ""), creatorUid:x.creatorUid, creatorName:String(x.creatorName || "Player"),
-    plays:x.plays || 0, players:x.players || 0, createdMs:x.createdMs || 0, qs};
+    plays:x.plays || 0, players:x.players || 0, createdMs:x.createdMs || 0, hidden:x.hidden === true, featured:x.featured === true, qs};
 }
 async function loadQuizzes(force){
   if(!(CLOUD && fb)) return CQ;
@@ -3348,13 +4765,15 @@ async function loadQuizzes(force){
   CQ_P = (async () => {
     try{
       // Most-played AND newest, so brand-new quizzes can be found. Two single-field queries: no composite index.
-      const [pop, fresh] = await Promise.all([
+      const [pop, fresh, feat] = await Promise.all([
         fcol("quizzes").orderBy("plays", "desc").limit(25).get(),
-        fcol("quizzes").orderBy("createdMs", "desc").limit(25).get()
+        fcol("quizzes").orderBy("createdMs", "desc").limit(25).get(),
+        fcol("quizzes").where("featured", "==", true).limit(10).get().catch(() => ({docs:[]}))   // featured quizzes always show up
       ]);
       const next = {};
-      pop.docs.concat(fresh.docs).forEach(d => { const z = normQuiz(d.id, d.data()); if(z) next[d.id] = z; });
+      pop.docs.concat(fresh.docs, feat.docs).forEach(d => { const z = normQuiz(d.id, d.data()); if(z) next[d.id] = z; });
       Object.keys(CQ).forEach(id => { if(CQ[id].creatorUid === (session && session.uid) && !next[id]) next[id] = CQ[id]; });
+      Object.keys(next).forEach(id => { if(next[id].hidden && next[id].creatorUid !== (session && session.uid)) delete next[id]; });   // hidden by a moderator
       CQ = next; CQ_T = Date.now();
     }catch(e){ console.error("quizzes", e); }
     CQ_P = null;
@@ -3368,9 +4787,9 @@ function fillFieldSelect(sel, getCur, allLabel, onChange){
   const built = [...new Set(QUESTIONS.map(q => q.category))].sort();
   const render = () => {
     const cur = getCur();
-    const zs = Object.values(CQ).sort((a,b) => b.plays - a.plays || a.title.localeCompare(b.title));
+    const zs = Object.values(CQ).filter(z => !z.hidden).sort((a,b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || b.plays - a.plays || a.title.localeCompare(b.title));
     sel.innerHTML = `<option value="all">${esc(allLabel)}</option>` + built.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("") +
-      (zs.length ? `<optgroup label="Community quizzes">${zs.map(z => `<option value="quiz:${esc(z.id)}">${esc(z.title)} (by ${esc(z.creatorName)})</option>`).join("")}</optgroup>` : "");
+      (zs.length ? `<optgroup label="Community quizzes">${zs.map(z => `<option value="quiz:${esc(z.id)}">${z.featured ? "★ " : ""}${esc(z.title)} (by ${esc(z.creatorName)})</option>`).join("")}</optgroup>` : "");
     sel.value = cur;
   };
   render();
@@ -3504,14 +4923,24 @@ async function showQuizHub(msg){
   </section>`;
   $("bk").onclick = showDash;
   $("qnew").onclick = showQuizEditor;
+  if(!featOn("quizzes")){ $("qnew").disabled = true; $("qnew").insertAdjacentHTML("afterend", '<p class="err">Publishing new quizzes is switched off right now.</p>'); }
+  fcol("restrictions").doc(session.uid).get().then(s => {   // told here; the database enforces it
+    const r = s.exists ? s.data() : null;
+    if(r && r.publish === true && (!r.untilMs || r.untilMs > Date.now()) && $("qnew")){
+      $("qnew").disabled = true;
+      const n = document.createElement("p"); n.className = "err";
+      n.textContent = "You can't publish quizzes" + (r.untilMs ? " until " + new Date(r.untilMs).toLocaleDateString() : " right now") + "." + (r.reason ? " Reason: " + r.reason : "");
+      $("qnew").after(n);
+    }
+  }).catch(() => {});
   let mine = [];
   const draw = () => {
     const m = $("qmine"), a = $("qall"); if(!m || !a) return;
     const zs = Object.values(CQ), mineZ = mine.map(id => CQ[id]).filter(Boolean).sort((x,y) => y.createdMs - x.createdMs);
-    m.innerHTML = mineZ.length ? mineZ.map(z => `<div class="frow"><span class="nm">${esc(z.title)}<span class="sub2">${z.plays} play${z.plays === 1 ? "" : "s"} by ${z.players} player${z.players === 1 ? "" : "s"}</span></span><button class="ghost sm" data-st="${esc(z.id)}">Details</button><button class="ghost sm" data-del="${esc(z.id)}">Delete</button></div>`).join("")
+    m.innerHTML = mineZ.length ? mineZ.map(z => `<div class="frow"><span class="nm">${esc(z.title)}<span class="sub2">${z.hidden ? "Hidden by a moderator, so only you can see it. " : ""}${z.plays} play${z.plays === 1 ? "" : "s"} by ${z.players} player${z.players === 1 ? "" : "s"}</span></span><button class="ghost sm" data-st="${esc(z.id)}">Details</button>${z.hidden ? "" : `<button class="ghost sm" data-del="${esc(z.id)}">Delete</button>`}</div>`).join("")
       : `<p class="note" style="margin:8px 0 0">You haven't released a quiz yet.</p>`;
-    const others = zs.filter(z => z.creatorUid !== session.uid).sort((x,y) => y.plays - x.plays);
-    a.innerHTML = others.length ? others.map(z => `<div class="frow"><span class="nm">${esc(z.title)}<span class="sub2">by ${esc(z.creatorName)}, ${z.plays} play${z.plays === 1 ? "" : "s"}${z.desc ? ". " + esc(z.desc) : ""}</span></span><button class="primary sm" data-pl="${esc(z.id)}">Play</button></div>`).join("")
+    const others = zs.filter(z => z.creatorUid !== session.uid && !z.hidden).sort((x,y) => (y.featured ? 1 : 0) - (x.featured ? 1 : 0) || y.plays - x.plays);
+    a.innerHTML = others.length ? others.map(z => `<div class="frow"><span class="nm">${z.featured ? "★ " : ""}${esc(z.title)}<span class="sub2">${z.featured ? "Featured. " : ""}by ${esc(z.creatorName)}, ${z.plays} play${z.plays === 1 ? "" : "s"}${z.desc ? ". " + esc(z.desc) : ""}</span></span><button class="primary sm" data-pl="${esc(z.id)}">Play</button><button class="ghost sm" data-rp="${esc(z.id)}" aria-label="Report this quiz">Report</button></div>`).join("")
       : `<p class="note" style="margin:8px 0 0">No quizzes from other players yet.</p>`;
     m.querySelectorAll("[data-st]").forEach(b => b.onclick = () => showQuizStats(b.dataset.st));
     m.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
@@ -3522,6 +4951,7 @@ async function showQuizHub(msg){
       catch(e){ console.error(e); $("qherr").textContent = errText(e); b.disabled = false; }
     });
     a.querySelectorAll("[data-pl]").forEach(b => b.onclick = () => startSolo(10, "quiz:" + b.dataset.pl));
+    a.querySelectorAll("[data-rp]").forEach(b => b.onclick = () => { const z = CQ[b.dataset.rp]; if(z) reportDialog({kind:"quiz", targetId:z.id, targetTitle:z.title, detail:"by " + z.creatorName, reasons:QUIZ_REASONS}); });
   };
   try{
     const snap = await fcol("quizzes").where("creatorUid", "==", session.uid).get();
@@ -3613,11 +5043,11 @@ async function mmAssemble(mm, pick){
   pick.tickets.forEach(t => t.uids.forEach((u, i) => nameOf[u] = (t.names || [])[i] || "Player"));
   const teams = {}, info = {0:[], 1:[]};
   pick.teams.forEach((pair, t) => pair.forEach(u => { teams[u] = t; info[t].push(nameOf[u]); }));
-  const qids = shuffle(QUESTIONS.map((_, i) => i)).slice(0, MM_QUESTIONS);
-  const perm = qids.map(i => shuffle(QUESTIONS[i].options.map((_, j) => j)).join(""));
+  const cq = shuffle(QUESTIONS.slice()).slice(0, MM_QUESTIONS).map(qSnap), qids = cq.map((_, k) => k);
+  const perm = cq.map(q => shuffle(q.options.map((_, j) => j)).join(""));
   const ref = fcol("parties").doc(), uids = Object.keys(teams);
   const party = {hostUid:session.uid, hostName:session.name, code:"", phase:"lobby", cur:0, createdMs:Date.now(),
-    settings:{n:qids.length, cat:"all"}, mode:"duel2v2", matchmade:true, qids, perm, teams, teamInfo:info, hp:{0:START_HP, 1:START_HP}};
+    settings:{n:qids.length, cat:"all"}, mode:"duel2v2", matchmade:true, qids, perm, cq, teams, teamInfo:info, hp:{0:START_HP, 1:START_HP}};
   try{   // one atomic step: claim every ticket and create the party, so two people can never build the same match
     await fb.fs.runTransaction(async tx => {
       const refs = pick.tickets.map(t => fcol("queue2v2").doc(t.id)), snaps = [];
@@ -3872,14 +5302,28 @@ function showDuoSetup(){
 }
 
 /* ---------------- Input ---------------- */
+// Enter logs in from anywhere on the log in screen. Boxes, buttons and links keep their normal Enter behaviour.
 document.addEventListener("keydown", e => {
-  if(!/^[1-4]$/.test(e.key)) return;
+  if(e.key !== "Enter" || e.isComposing || e.defaultPrevented) return;
+  const form = $("authform");
+  if(!form && !$("askno")) return;
+  if(e.repeat){ e.preventDefault(); return; }   // holding Enter must not also press "No, go back" on the next screen
+  if(!form || $("t-login").getAttribute("aria-selected") !== "true" || $("submit").disabled) return;
+  if(e.target.closest && e.target.closest("button,a,input,select,textarea,[role=button]")) return;
+  e.preventDefault();
+  form.requestSubmit();
+});
+document.addEventListener("keydown", e => {
+  if(!/^[1-4]$/.test(e.key) || e.ctrlKey || e.metaKey || e.altKey) return;
+  if(e.target && e.target.closest && e.target.closest("input,textarea,select,[contenteditable]")) return;   // typing, e.g. in a report box
+  if(document.querySelector(".modalbg")) return;                                                          // a dialog is open
   const i = +e.key - 1;
   if(O && !O.finished){ if(!O.locked && O.opts && i < O.opts.length) oAnswer(i); return; }
   if(PT && !PT.finished){ if(!PT.locked && PT.opts && PT.m && PT.m.phase === "question" && i < PT.opts.length) partyAnswer(i); return; }
   if(S && !S.finished){ if(!S.locked && S.opts && i < S.opts.length) soloAnswer(i); return; }
   if(D && !D.locked && i < D.opts.length) answer(i);
 });
+$("dashbtn").onclick = () => { if(session && leaveOk()) showDash(); };
 $("home").onclick = () => { if(leaveOk()){ if(session) showDash(); else showHome(); } };
 
 (async function boot(){
@@ -3893,6 +5337,7 @@ $("home").onclick = () => { if(leaveOk()){ if(session) showDash(); else showHome
         session = {name: rec ? rec.name : (u.displayName || "Player"), uid:u.uid};
         save = rec ? rec.save : defaults();
       }
+      await qbLoad(); await cfgLoad(true);
     }catch(e){ console.error(e); CLOUD = false; cloudFailed = true; fb = null; cloudMsg = (e && (e.code || e.message)) || String(e); }
   }
   if(!CLOUD){
