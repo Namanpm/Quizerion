@@ -338,8 +338,9 @@ body.landing .top{position:absolute;top:0;left:0;right:0;max-width:none;margin:0
 
 /* administration */
 .adm{max-width:980px;margin:8px auto 0}
-.anav{display:flex;gap:4px;margin:0 0 16px;border-bottom:1px solid var(--line);overflow-x:auto;-webkit-overflow-scrolling:touch}
-.anav .tab{white-space:nowrap;flex:none}
+.anav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+.anav .tab{white-space:nowrap;flex:none;margin:0;padding:7px 12px;font-size:.92rem;background:#fff;border:1.5px solid var(--line);border-radius:var(--r)}
+.anav .tab[aria-selected="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
 .atools{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin:0 0 12px}
 .abulk{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px;margin:0 0 8px;border:1px solid var(--you);border-radius:var(--r);background:color-mix(in srgb,var(--you) 8%,var(--surface))}
 .arow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
