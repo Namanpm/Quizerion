@@ -14,7 +14,7 @@
 :root{
   --bg:#FFFFFF; --surface:#FFFFFF; --ink:#0B1F4B; --muted:#51618A; --line:#CBD8F4; --hover:#EEF3FF; --gold:#B7791F;
   --you:#1D4ED8; --opp:#E4572E; --good:#13804F; --bad:#C0392B;
-  --r:2px; --navy:#0B1F4B; --blue:#1D4ED8;
+  --r:12px; --r-lg:18px; --navy:#0B1F4B; --blue:#1D4ED8;
   --display:"Anton", Impact, "Arial Narrow", sans-serif;
   --body:"Montserrat", system-ui, -apple-system, "Segoe UI", sans-serif;
   color-scheme:light;
@@ -360,6 +360,17 @@ body.landing .top{position:absolute;top:0;left:0;right:0;max-width:none;margin:0
 .annc.warn{border-color:var(--opp)}
 .mbtn.off{opacity:.55;cursor:not-allowed}
 .qreport{display:block;margin:14px 0 0;font-size:.82rem}
+
+/* Squircle corners. Browsers that support corner-shape draw true squircles; others show ordinary rounded corners. */
+input,select,textarea,button{border-radius:var(--r)}
+.lp-kicker,.lp-pills li,.lp-field{border-radius:var(--r)}
+.panel,.q,.mbtn,.qcard,.modal,.lp-card,.lp-bot{border-radius:var(--r-lg)}
+.tab,.onbar{border-radius:var(--r) var(--r) 0 0}
+@supports (corner-shape: squircle){
+  :root{--r:20px; --r-lg:32px}
+  *,*::before,*::after{corner-shape:squircle}
+  .prog,.progfill,.clock{corner-shape:round}   /* too thin for a squircle to show, so round ends */
+}
 </style>
 </head>
 <body>
@@ -1405,7 +1416,7 @@ function showDash(){
         <button class="mbtn" id="m-friends"><b>Friends<span class="dot" id="fbadge" hidden></span></b><span>Add friends and challenge them to a 1v1</span></button>
         <button class="mbtn" id="m-quiz"><b>Create a quiz</b><span>Make your own game and see who plays it</span></button>
         <button class="mbtn" id="m-board"><b>Leaderboard</b><span>See where you rank</span></button>
-        <button class="mbtn" id="m-admin" hidden><b>Administration</b><span>Questions, quizzes, reports and site settings</span></button>
+        <button class="mbtn" id="m-admin" hidden><b>Admin privileges</b><span>Questions, quizzes, reports and site settings</span></button>
         <p class="note" id="onnote" role="status" style="margin:0"></p>
       </nav>
       <section class="panel" aria-label="Practice against bots">
@@ -3431,6 +3442,15 @@ function shareTextOf(d){
 }
 function flashShare(msg){ const el = $("shmsg"); if(el) el.textContent = msg; }
 function loadImg(src){ return new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; }); }
+// A box with squircle-like corners, for canvas drawing.
+function squirclePath(g, x, y, w, h, r){
+  const k = r * 0.1;   // control points close to the corner give the squircle shape
+  g.beginPath(); g.moveTo(x + r, y); g.lineTo(x + w - r, y);
+  g.bezierCurveTo(x + w - k, y, x + w, y + k, x + w, y + r); g.lineTo(x + w, y + h - r);
+  g.bezierCurveTo(x + w, y + h - k, x + w - k, y + h, x + w - r, y + h); g.lineTo(x + r, y + h);
+  g.bezierCurveTo(x + k, y + h, x, y + h - k, x, y + h - r); g.lineTo(x, y + r);
+  g.bezierCurveTo(x, y + k, x + k, y, x + r, y); g.closePath();
+}
 async function drawShareCard(d){
   const c = document.createElement("canvas"); c.width = 1200; c.height = 630;
   const g = c.getContext("2d");
@@ -3454,7 +3474,7 @@ async function drawShareCard(d){
   const stats = [[`${d.correct}/${d.n}`, "Correct"], [d.avg != null ? d.avg.toFixed(1) + "s" : "–", "Average time"], [`${Math.round(d.correct / d.n * 100)}%`, "Accuracy"]];
   stats.forEach((s, i) => {
     const x = 60 + i * 260;
-    g.fillStyle = "rgba(255,255,255,.16)"; g.fillRect(x, 440, 240, 100);
+    g.fillStyle = "rgba(255,255,255,.16)"; squirclePath(g, x, 440, 240, 100, 32); g.fill();
     g.fillStyle = "#FFFFFF"; g.font = `44px ${font}`; g.fillText(s[0], x + 20, 492);
     g.fillStyle = "#C9D9FF"; g.font = `500 24px ${body}`; g.fillText(s[1], x + 20, 526);
   });
@@ -4624,9 +4644,9 @@ async function showAdmin(tab, sub, msg){
     app.innerHTML = `
     <section class="panel adm">
       <button class="linkbtn back" id="adash" style="margin:0 0 8px">← Dashboard</button>
-      <h1 style="margin:0 0 4px">Administration</h1>
+      <h1 style="margin:0 0 4px">Admin privileges</h1>
       <p class="note" style="margin:0 0 14px">${ROLES[role]} · every change is recorded in the activity log</p>
-      <nav class="anav" id="anav" aria-label="Administration sections"></nav>
+      <nav class="anav" id="anav" aria-label="Admin privileges sections"></nav>
       <div id="abody"></div>
     </section>`;
     $("adash").onclick = showDash;
