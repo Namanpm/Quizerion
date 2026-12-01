@@ -4,12 +4,13 @@ rules_version = '2';
 //
 // HOW TO USE: Firebase console -> Firestore Database -> Rules tab -> paste this whole file -> Publish.
 //
-// ROLES (the "role" field of admins/{uid}; a document with no role field counts as "owner")
-//   owner      everything below
-//   moderator  reports, warnings, private notes, publishing restrictions, quiz hide/feature/delete,
-//              leaderboard hiding, announcements, admin list, activity log
-//   editor     the question bank, and question reports
-// Admins are added and removed by hand in the Firebase console. These rules never allow writing admins/*,
+// TWO KINDS OF ACCOUNT
+//   owner    everything: question bank, community quizzes, reports, players, announcements, maintenance mode,
+//            feature switches, administrator list and activity log
+//   player   everyone else. Players play (and use the normal player features). No admin access at all.
+// An account is an owner if it has a document in admins whose "role" is "owner", or that has no "role" field.
+// A document with any other role (for example the old "moderator" or "editor") gives no access.
+// Owners are added and removed by hand in the Firebase console. These rules never allow writing admins/*,
 // so nobody can promote themselves or anyone else from the site.
 //
 // WHAT THESE RULES ENFORCE (they are the security boundary, not the buttons in the page)
@@ -20,7 +21,7 @@ rules_version = '2';
 //     confirmation within the last 5 minutes (request.auth.token.auth_time).
 //   - Maintenance mode and feature switches stop NEW 1v1 matches, parties, 2v2 queues, quizzes and friend
 //     requests. Games already in progress can finish.
-//   - Restricted players cannot publish or edit quizzes, and quiz creators cannot undo a moderator's hide/feature.
+//   - Restricted players cannot publish or edit quizzes, and quiz creators cannot undo an owner's hide/feature.
 //   - Ratings cannot jump by more than 200 per save.
 //
 // WHAT THEY CANNOT DO (needs Cloud Functions, i.e. a server)
@@ -30,7 +31,7 @@ rules_version = '2';
 //     "Hide from leaderboard" is a display setting, not privacy and not a suspension.
 //   - A hidden quiz is still readable by direct database reads. Hiding is applied by the page, and creators
 //     cannot change it.
-//   - Question and quiz contents are validated in the page. Rules cannot loop over arrays, so an editor with a
+//   - Question and quiz contents are validated in the page. Rules cannot loop over arrays, so an owner with a
 //     modified page could store malformed questions. The page ignores malformed entries when loading.
 //
 // STATUS: these rules load and compile in the Firebase Firestore emulator. They have NOT been exercised by automated
@@ -45,11 +46,9 @@ service cloud.firestore {
     function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
 
     function adminPath() { return /databases/$(database)/documents/admins/$(request.auth.uid); }
-    function isAdmin() { return signedIn() && exists(adminPath()); }
-    function myRole() { return get(adminPath()).data.get('role', 'owner'); }
-    function isOwner() { return isAdmin() && myRole() == 'owner'; }
-    function isMod() { return isAdmin() && myRole() in ['owner', 'moderator']; }
-    function isEditor() { return isAdmin() && myRole() in ['owner', 'editor']; }
+    function isOwner() {
+      return signedIn() && exists(adminPath()) && get(adminPath()).data.get('role', 'owner') == 'owner';
+    }
 
     // A log entry created in this same request. Its time must be this request's server time, so an old entry cannot be reused.
     function logged(id) {
@@ -84,19 +83,19 @@ service cloud.firestore {
     // ------------------------------------------------------------------ admins
     // Provisioning and removal are done by hand in the console. Writes are always refused.
     match /admins/{adminId} {
-      allow get: if signedIn() && (uid() == adminId || isMod());
-      allow list: if isMod();
+      allow get: if signedIn() && (uid() == adminId || isOwner());
+      allow list: if isOwner();
       allow write: if false;
     }
 
     // ------------------------------------------------------------------ adminLog
     match /adminLog/{logId} {
-      allow read: if isMod();
-      allow create: if isAdmin()
+      allow read: if isOwner();
+      allow create: if isOwner()
         && request.resource.data.keys().hasOnly(['adminUid', 'adminName', 'role', 'action', 'target', 'detail', 'ts'])
         && request.resource.data.keys().hasAll(['adminUid', 'adminName', 'role', 'action', 'target', 'detail', 'ts'])
         && request.resource.data.adminUid == uid()
-        && request.resource.data.role == myRole()
+        && request.resource.data.role == 'owner'
         && request.resource.data.ts == request.time
         && request.resource.data.adminName is string && request.resource.data.adminName.size() <= 40
         && request.resource.data.action is string && request.resource.data.action.size() <= 40
@@ -127,10 +126,10 @@ service cloud.firestore {
       }
     }
 
-    // lbHidden/{uid}: moderators can leave a player off the leaderboard. Display only: the profile is still readable.
+    // lbHidden/{uid}: owners can leave a player off the leaderboard. Display only: the profile is still readable.
     match /lbHidden/{userId} {
       allow read: if signedIn();
-      allow create, update: if isMod()
+      allow create, update: if isOwner()
         && request.resource.data.keys().hasOnly(['hidden', 'name', 'byUid', 'byName', 'ts', 'logId'])
         && request.resource.data.hidden is bool
         && request.resource.data.byUid == uid()
@@ -263,7 +262,7 @@ service cloud.firestore {
     }
 
     // ------------------------------------------------------------------ community quizzes
-    // hidden / featured / modBy / modMs / logId are moderator fields. Creators can never write them.
+    // hidden / featured / modBy / modMs / logId are owner-only fields. Creators can never write them.
     match /quizzes/{quizId} {
       allow read: if signedIn();
       allow create: if signedIn() && switchOn('quizzes') && !publishBlocked()
@@ -289,8 +288,8 @@ service cloud.firestore {
           && request.resource.data.plays <= resource.data.plays + 1
           && request.resource.data.players >= resource.data.players
           && request.resource.data.players <= resource.data.players + 1) ||
-        // moderators hide or feature a quiz, with a log entry
-        (isMod()
+        // owners hide or feature a quiz, with a log entry
+        (isOwner()
           && changed().hasOnly(['hidden', 'featured', 'modBy', 'modMs', 'logId'])
           && request.resource.data.get('hidden', false) is bool
           && request.resource.data.get('featured', false) is bool
@@ -298,23 +297,23 @@ service cloud.firestore {
           && request.resource.data.modMs == request.time
           && logged(request.resource.data.logId))
       );
-      // A creator may delete their own quiz unless a moderator has hidden it (so evidence is not destroyed).
-      // A moderator may delete any quiz, with a log entry named delq_<quizId> and a recent password confirmation.
+      // A creator may delete their own quiz unless an owner has hidden it (so evidence is not destroyed).
+      // An owner may delete any quiz, with a log entry named delq_<quizId> and a recent password confirmation.
       allow delete: if signedIn() && (
         (resource.data.creatorUid == uid() && resource.data.get('hidden', false) != true) ||
-        (isMod() && fresh() && logged('delq_' + quizId))
+        (isOwner() && fresh() && logged('delq_' + quizId))
       );
 
-      // quizzes/{id}/plays/{uid}: one small record per player. Readable by that player, the creator and moderators.
+      // quizzes/{id}/plays/{uid}: one small record per player. Readable by that player, the creator and owners.
       match /plays/{playerId} {
         allow read: if signedIn() && (
           uid() == playerId ||
           get(/databases/$(database)/documents/quizzes/$(quizId)).data.creatorUid == uid() ||
-          isMod()
+          isOwner()
         );
         allow create, update: if signedIn() && uid() == playerId;
         // Only to clean up after a quiz has been deleted.
-        allow delete: if isMod() && fresh() && !exists(/databases/$(database)/documents/quizzes/$(quizId));
+        allow delete: if isOwner() && fresh() && !exists(/databases/$(database)/documents/quizzes/$(quizId));
       }
     }
 
@@ -322,9 +321,9 @@ service cloud.firestore {
     // questionBank/main: extra questions, hidden built-in questions and field renames added by admins.
     // questionBank/prev: a copy of "main" from before the last save, so the last save can be undone.
     match /questionBank/{bankId} {
-      allow get: if bankId == 'main' || (bankId == 'prev' && isEditor());
+      allow get: if bankId == 'main' || (bankId == 'prev' && isOwner());
       allow list: if false;
-      allow create, update: if isEditor()
+      allow create, update: if isOwner()
         && bankId in ['main', 'prev']
         && request.resource.data.keys().hasOnly(['qs', 'ver', 'updatedMs', 'updatedBy', 'updatedByName', 'hidden', 'catMap', 'logId'])
         && request.resource.data.qs is list && request.resource.data.qs.size() <= 3000
@@ -341,18 +340,16 @@ service cloud.firestore {
 
     // ------------------------------------------------------------------ site configuration
     // siteConfig/main: announcement, maintenance mode and feature switches. Public to read.
-    // Moderators may change the announcement. Only owners may change maintenance mode or feature switches.
+    // Only owners may write it. Changing maintenance mode or feature switches also needs a recent password confirmation.
     match /siteConfig/{cfgId} {
       allow read: if true;
-      allow create: if cfgId == 'main' && validConfig(request.resource.data) && logged(request.resource.data.logId)
+      allow create: if cfgId == 'main' && isOwner() && validConfig(request.resource.data) && logged(request.resource.data.logId)
         && request.resource.data.updatedBy == uid()
-        && ((isMod() && request.resource.data.keys().hasOnly(['announcement', 'ver', 'updatedMs', 'updatedBy', 'logId']))
-            || (isOwner() && fresh()));
-      allow update: if cfgId == 'main' && validConfig(request.resource.data) && logged(request.resource.data.logId)
+        && (request.resource.data.keys().hasOnly(['announcement', 'ver', 'updatedMs', 'updatedBy', 'logId']) || fresh());
+      allow update: if cfgId == 'main' && isOwner() && validConfig(request.resource.data) && logged(request.resource.data.logId)
         && request.resource.data.updatedBy == uid()
         && request.resource.data.ver == resource.data.ver + 1
-        && ((isMod() && changed().hasOnly(['announcement', 'ver', 'updatedMs', 'updatedBy', 'logId']))
-            || (isOwner() && fresh()));
+        && (changed().hasOnly(['announcement', 'ver', 'updatedMs', 'updatedBy', 'logId']) || fresh());
       allow delete: if false;
 
       function validConfig(d) {
@@ -369,8 +366,7 @@ service cloud.firestore {
     // ------------------------------------------------------------------ moderation
     // reports/{playerUid_kind_targetId}: one report per player per item, so a player cannot flood the inbox.
     match /reports/{reportId} {
-      allow read: if isMod()
-        || (isEditor() && resource.data.kind == 'question')
+      allow read: if isOwner()
         || (signedIn() && resource.data.reporterUid == uid());
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly(['kind', 'targetId', 'targetTitle', 'detail', 'reason', 'note', 'reporterUid', 'reporterName', 'status', 'createdAt'])
@@ -386,7 +382,7 @@ service cloud.firestore {
         && request.resource.data.get('reporterName', '').size() <= 40
         && request.resource.data.status == 'open'
         && request.resource.data.createdAt == request.time;
-      allow update: if (isMod() || (isEditor() && resource.data.kind == 'question'))
+      allow update: if isOwner()
         && changed().hasOnly(['status', 'resolution', 'resolvedBy', 'resolvedByName', 'resolvedAt', 'logId'])
         && request.resource.data.status in ['open', 'resolved', 'dismissed']
         && request.resource.data.get('resolution', '').size() <= 300
@@ -396,10 +392,10 @@ service cloud.firestore {
       allow delete: if isOwner() && logged('delr_' + reportId);
     }
 
-    // warnings/{id}: a private message from a moderator. Only that player and moderators can read it.
+    // warnings/{id}: a private message from an owner. Only that player and owners can read it.
     match /warnings/{warningId} {
-      allow read: if signedIn() && (resource.data.toUid == uid() || isMod());
-      allow create: if isMod()
+      allow read: if signedIn() && (resource.data.toUid == uid() || isOwner());
+      allow create: if isOwner()
         && request.resource.data.keys().hasOnly(['toUid', 'toName', 'text', 'byUid', 'byName', 'ts', 'ack', 'logId'])
         && request.resource.data.toUid is string && request.resource.data.toUid.size() > 0
         && request.resource.data.text is string && request.resource.data.text.size() >= 1 && request.resource.data.text.size() <= 300
@@ -415,10 +411,10 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // playerNotes/{id}: private notes about a player. Moderators only. The player cannot read them.
+    // playerNotes/{id}: private notes about a player. Owners only. The player cannot read them.
     match /playerNotes/{noteId} {
-      allow read: if isMod();
-      allow create: if isMod()
+      allow read: if isOwner();
+      allow create: if isOwner()
         && request.resource.data.keys().hasOnly(['uid', 'text', 'byUid', 'byName', 'ts', 'logId'])
         && request.resource.data.uid is string && request.resource.data.uid.size() > 0
         && request.resource.data.text is string && request.resource.data.text.size() >= 1 && request.resource.data.text.size() <= 1000
@@ -426,13 +422,13 @@ service cloud.firestore {
         && request.resource.data.ts == request.time
         && logged(request.resource.data.logId);
       allow update: if false;
-      allow delete: if isMod() && (resource.data.byUid == uid() || isOwner()) && logged('deln_' + noteId);
+      allow delete: if isOwner() && logged('deln_' + noteId);
     }
 
     // restrictions/{uid}: a publishing restriction. Lifting one is an update (publish: false), so the history stays.
     match /restrictions/{userId} {
-      allow read: if signedIn() && (userId == uid() || isMod());
-      allow create, update: if isMod()
+      allow read: if signedIn() && (userId == uid() || isOwner());
+      allow create, update: if isOwner()
         && request.resource.data.keys().hasOnly(['publish', 'untilMs', 'reason', 'byUid', 'byName', 'ts', 'name', 'logId'])
         && request.resource.data.publish is bool
         && request.resource.data.untilMs is int && request.resource.data.untilMs >= 0

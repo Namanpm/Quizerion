@@ -1366,7 +1366,7 @@ async function getBoard(){
       else{
         const [snap, hs] = await Promise.race([
           Promise.all([fb.fs.collection("players").orderBy("rating","desc").limit(40).get(),
-            fb.fs.collection("lbHidden").where("hidden","==",true).limit(100).get().catch(() => ({docs:[]}))]),   // players a moderator left off the board
+            fb.fs.collection("lbHidden").where("hidden","==",true).limit(100).get().catch(() => ({docs:[]}))]),   // players an owner left off the board
           new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 8000))
         ]);
         const hid = new Set(hs.docs.map(d => d.id));
@@ -3512,7 +3512,8 @@ async function saveResultImage(d){
 
 /* ---------------- Administration: core ---------------- */
 // Data (all enforced by firestore.rules, not by this page):
-//   admins/{uid}            {role: owner | moderator | editor}. Added by hand in the Firebase console. No role = owner.
+//   admins/{uid}            makes that account an owner (role "owner" or no role). Everyone else is a player.
+//                           Added and removed by hand in the Firebase console.
 //   adminLog/{id}           one entry per admin change, written in the same request as the change. Never edited or deleted.
 //   questionBank/main       {qs, hidden, catMap, ver, updatedMs, updatedBy, updatedByName, logId}
 //   questionBank/prev       a copy of main from before the last save, for "Undo last save"
@@ -3583,9 +3584,8 @@ async function qbLoad(force){
   }catch(e){ console.warn("question bank", e); }   // keep the cached or built-in questions
 }
 
-/* ----- who is an admin ----- */
-let ADM = {uid:null, role:null, reauthAt:0};
-const ROLES = {owner:"Owner", moderator:"Moderator", editor:"Editor"};
+/* ----- who is an owner ----- */
+let ADM = {uid:null, role:null, reauthAt:0};   // role is "owner", or null for a player
 async function adminCheck(force){
   if(!(CLOUD && fb && session && session.uid)){ ADM = {uid:null, role:null, reauthAt:0}; return null; }
   if(!force && ADM.uid === session.uid) return ADM.role;
@@ -3593,17 +3593,11 @@ async function adminCheck(force){
   let role = null;
   try{
     const s = await fcol("admins").doc(session.uid).get();
-    if(s.exists){ const r = s.data().role; role = r === undefined ? "owner" : (ROLES[r] ? r : null); }   // no role field = owner (older admins)
+    if(s.exists){ const r = s.data().role; role = r === undefined || r === "owner" ? "owner" : null; }   // no role field = owner
   }catch(e){ console.warn("admin check", e); }
   ADM = {uid:session.uid, role, reauthAt:keep};
   return role;
 }
-const ACAN = {
-  bank: () => ADM.role === "owner" || ADM.role === "editor",
-  mod: () => ADM.role === "owner" || ADM.role === "moderator",
-  owner: () => ADM.role === "owner",
-  reports: () => ADM.role === "owner" || ADM.role === "moderator" || ADM.role === "editor"
-};
 
 /* ----- activity log: written in the same batch or transaction as the change it describes ----- */
 function logEntry(w, action, target, detail, id){
@@ -3616,7 +3610,7 @@ function admErr(e){
   if(m === "toobig") return "The question bank is full (Firestore allows about 1 MB per document). Delete retired questions first.";
   if(m === "nochange") return "Nothing changed. The item may no longer exist. Reload and try again.";
   if(m.startsWith("msg:")) return m.slice(4);
-  if(e && e.code === "permission-denied") return "Firebase refused this change. Your role may not allow it, the latest rules may not be published, or it needs a recent password confirmation.";
+  if(e && e.code === "permission-denied") return "Firebase refused this change. Only owners can make changes. The latest rules may also not be published, or it needs a recent password confirmation.";
   if(e && e.code === "failed-precondition") return "Firebase needs an index for this query. Open the browser console for the link.";
   return errText(e);
 }
@@ -4205,7 +4199,7 @@ async function tabQuizzes(box, sub, live){
       const open = rs.docs.filter(d => d.data().kind === "quiz" && d.data().status === "open");
       if(open.length){
         const b3 = fb.fs.batch(), lid = logEntry(b3, "report.resolve", "quiz:" + z.id, `Closed ${open.length} report(s): quiz deleted`, "qclean_" + z.id);
-        open.forEach(d => b3.update(d.ref, {status:"resolved", resolution:"Quiz deleted by a moderator", resolvedBy:session.uid, resolvedByName:session.name, resolvedAt:SVTS(), logId:lid}));
+        open.forEach(d => b3.update(d.ref, {status:"resolved", resolution:"Quiz deleted by an owner", resolvedBy:session.uid, resolvedByName:session.name, resolvedAt:SVTS(), logId:lid}));
         await b3.commit();
       }
       msg("Quiz deleted.", true);
@@ -4263,12 +4257,12 @@ async function quizAdminStats(box, id, live){
 /* ---------------- Administration: reports ---------------- */
 const REPORT_REASONS = {wrong_answer:"Wrong answer", unclear:"Unclear question", duplicate:"Duplicate", offensive:"Offensive", spam:"Spam", other:"Other"};
 async function tabReports(box, sub, live){
-  const f = AS.rp, editorOnly = ADM.role === "editor";
+  const f = AS.rp;
   box.innerHTML = `
-    <p class="sub" style="margin:0 0 12px">${editorOnly ? "Reports about questions." : "Reports from players about community quizzes and questions."} Each player can report an item once.</p>
+    <p class="sub" style="margin:0 0 12px">Reports from players about community quizzes and questions. Each player can report an item once.</p>
     <div class="atools">
       <label class="fld" style="margin:0;flex:1 1 130px">Status<select id="rst">${[["open", "Open"], ["resolved", "Resolved"], ["dismissed", "Dismissed"], ["all", "All"]].map(([v, t]) => `<option value="${v}"${f.st === v ? " selected" : ""}>${t}</option>`).join("")}</select></label>
-      ${editorOnly ? "" : `<label class="fld" style="margin:0;flex:1 1 130px">Type<select id="rkind">${[["all", "All"], ["quiz", "Quizzes"], ["question", "Questions"]].map(([v, t]) => `<option value="${v}"${f.kind === v ? " selected" : ""}>${t}</option>`).join("")}</select></label>`}
+      <label class="fld" style="margin:0;flex:1 1 130px">Type<select id="rkind">${[["all", "All"], ["quiz", "Quizzes"], ["question", "Questions"]].map(([v, t]) => `<option value="${v}"${f.kind === v ? " selected" : ""}>${t}</option>`).join("")}</select></label>
       <label class="fld" style="margin:0;flex:1 1 150px">Reason<select id="rrs"><option value="">Any</option>${Object.keys(REPORT_REASONS).map(k => `<option value="${k}"${f.reason === k ? " selected" : ""}>${REPORT_REASONS[k]}</option>`).join("")}</select></label>
     </div>
     <div class="err" id="rmsg" role="alert"></div><p class="note" id="rcount"></p><div id="rlist"></div><div id="rmore"></div>`;
@@ -4277,8 +4271,7 @@ async function tabReports(box, sub, live){
     if(f.loading) return; f.loading = true;
     if(reset){ f.rows = []; f.cursor = null; f.done = false; }
     try{
-      // Moderators page through everything, newest first. Editors only see question reports (the rules require the filter).
-      let q = editorOnly ? fcol("reports").where("kind", "==", "question").limit(25) : fcol("reports").orderBy("createdAt", "desc").limit(25);
+      let q = fcol("reports").orderBy("createdAt", "desc").limit(25);   // newest first
       if(f.cursor) q = q.startAfter(f.cursor);
       const s = await q.get();
       s.docs.forEach(d => { if(!f.rows.some(r => r.id === d.id)) f.rows.push(Object.assign({id:d.id}, d.data())); });
@@ -4310,8 +4303,8 @@ async function tabReports(box, sub, live){
         ${r.note ? `<span class="sub2" style="white-space:normal">“${esc(r.note)}”</span>` : ""}
         <span class="sub2">Reported ${when ? ago(when) : "just now"} by ${esc(r.reporterName || "a player")}${r.status !== "open" && r.resolvedByName ? ` · ${esc(r.status)} by ${esc(r.resolvedByName)}${r.resolution ? `: ${esc(r.resolution)}` : ""}` : ""}</span></div>
         <div class="abtns">${r.status === "open" ? `<button class="ghost sm" data-rs="${esc(r.id)}">Resolve</button><button class="ghost sm" data-ds="${esc(r.id)}">Dismiss</button>` : `<button class="ghost sm" data-ro="${esc(r.id)}">Reopen</button>`}
-        ${r.kind === "quiz" && ACAN.mod() ? `<button class="ghost sm" data-oq="${esc(r.targetId)}">Open quiz</button>` : ""}
-        ${r.kind === "question" && ACAN.bank() ? `<button class="ghost sm" data-fb="${esc(r.id)}">Find in bank</button>` : ""}</div></div>`;
+        ${r.kind === "quiz" ? `<button class="ghost sm" data-oq="${esc(r.targetId)}">Open quiz</button>` : ""}
+        ${r.kind === "question" ? `<button class="ghost sm" data-fb="${esc(r.id)}">Find in bank</button>` : ""}</div></div>`;
     }).join("") || `<p class="note" style="margin:8px 0 0">${f.loading ? "Loading…" : "No reports match."}</p>`;
     const find = id => f.rows.find(r => r.id === id);
     list.querySelectorAll("[data-rs],[data-ds]").forEach(b => b.onclick = async () => {
@@ -4327,7 +4320,7 @@ async function tabReports(box, sub, live){
     const mb = $("rmoreb"); if(mb) mb.onclick = () => load(false);
   }
   $("rst").onchange = e => { f.st = e.target.value; draw(); };
-  if($("rkind")) $("rkind").onchange = e => { f.kind = e.target.value; draw(); };
+  $("rkind").onchange = e => { f.kind = e.target.value; draw(); };
   $("rrs").onchange = e => { f.reason = e.target.value; draw(); };
   if(!f.rows.length && !f.done){ draw(); load(true); } else draw();
 }
@@ -4395,7 +4388,7 @@ async function playerDetail(box, uid, live){
     ${warns.map(w => `<div class="arow"><div class="nm" style="white-space:normal">${esc(w.text)}<span class="sub2">${w.ts ? ago(tms(w.ts)) : "just now"} by ${esc(w.byName || "an admin")} · ${w.ack ? "seen by the player" : "not seen yet"}</span></div></div>`).join("") || `<p class="note">No warnings.</p>`}
     <div class="fhead">Private notes (${notes.length})</div>
     <div class="actions" style="justify-content:flex-start;margin:0 0 6px"><button class="ghost sm" id="pnote">Add a note</button></div>
-    ${notes.map(n => `<div class="arow"><div class="nm" style="white-space:normal">${esc(n.text)}<span class="sub2">${n.ts ? ago(tms(n.ts)) : "just now"} by ${esc(n.byName || "an admin")}</span></div>${n.byUid === session.uid || ACAN.owner() ? `<button class="ghost sm" data-dn="${esc(n.id)}">Delete</button>` : ""}</div>`).join("") || `<p class="note">No notes. Only moderators can see notes, never the player.</p>`}
+    ${notes.map(n => `<div class="arow"><div class="nm" style="white-space:normal">${esc(n.text)}<span class="sub2">${n.ts ? ago(tms(n.ts)) : "just now"} by ${esc(n.byName || "an admin")}</span></div><button class="ghost sm" data-dn="${esc(n.id)}">Delete</button></div>`).join("") || `<p class="note">No notes. Only owners can see notes, never the player.</p>`}
     <div class="fhead">Recent games</div>
     ${hist.length ? hist.slice(0, 8).map(h => `<div class="arow"><div class="nm">vs ${esc(h.bot)}</div><span class="rt2">${h.result === "win" ? "Won" : h.result === "loss" ? "Lost" : "Drew"} ${h.delta >= 0 ? "+" : ""}${h.delta}</span></div>`).join("") : `<p class="note">No rated duels yet.</p>`}
     ${games.length ? `<div class="fhead">Latest activity</div>` + games.map(g => `<div class="arow"><div class="nm">${esc(g.title || g.mode || "Game")}</div><span class="rt2">${g.result ? esc(g.result) : g.place ? `#${g.place}${g.of ? " of " + g.of : ""}` : ""}${g.t ? " · " + ago(g.t) : ""}</span></div>`).join("") : ""}
@@ -4406,14 +4399,14 @@ async function playerDetail(box, uid, live){
   const again = m => showAdmin("players", {uid, msg:m});
   const act = (btn, fn) => btn.onclick = () => admBusy(btn, async () => { dmsg(""); try{ await fn(); }catch(ex){ console.error(ex); dmsg(admErr(ex)); } });
   act($("pwarn"), async () => {
-    const a = await admAsk({title:`Warn ${name}`, body:"The player sees this message the next time they open their dashboard. It is private to them and the moderators.", ok:"Send warning", field:{label:"Message", long:true, max:300, required:true}});
+    const a = await admAsk({title:`Warn ${name}`, body:"The player sees this message the next time they open their dashboard. It is private to them and the owners.", ok:"Send warning", field:{label:"Message", long:true, max:300, required:true}});
     if(!a) return;
     const b = fb.fs.batch(), logId = logEntry(b, "player.warn", "player:" + uid, `Warned ${name}: ${a.text.slice(0, 200)}`);
     b.set(fcol("warnings").doc(), {toUid:uid, toName:name, text:a.text, byUid:session.uid, byName:session.name, ts:SVTS(), ack:false, logId});
     await b.commit(); again("Warning sent.");
   });
   act($("pnote"), async () => {
-    const a = await admAsk({title:`Note about ${name}`, body:"Only moderators can see notes.", ok:"Save note", field:{label:"Note", long:true, max:1000, required:true}});
+    const a = await admAsk({title:`Note about ${name}`, body:"Only owners can see notes.", ok:"Save note", field:{label:"Note", long:true, max:1000, required:true}});
     if(!a) return;
     const b = fb.fs.batch(), logId = logEntry(b, "player.note", "player:" + uid, `Added a private note about ${name}`);
     b.set(fcol("playerNotes").doc(), {uid, text:a.text, byUid:session.uid, byName:session.name, ts:SVTS(), logId});
@@ -4483,7 +4476,7 @@ async function cfgMutate(fn, action, detail){
 async function tabSite(box, sub, live){
   box.innerHTML = '<p class="note">Loading…</p>';
   await cfgLoad(true); if(!live()) return;
-  const a = CFG.announcement || {}, m = CFG.maintenance || {}, owner = ACAN.owner();
+  const a = CFG.announcement || {}, m = CFG.maintenance || {};
   box.innerHTML = `
     <div class="fhead" style="margin-top:0">Announcement</div>
     <p class="note" style="margin:0 0 8px">Shown at the top of every signed-in player's dashboard. ${a.active ? `<b>Currently live.</b>` : "Nothing is live right now."}</p>
@@ -4493,12 +4486,12 @@ async function tabSite(box, sub, live){
     <div class="err" id="amsg1" role="alert"></div>
     <div class="fhead">Maintenance mode</div>
     <p class="note" style="margin:0 0 8px">When on, nobody can start a new 1v1 match, party or 2v2 game, and new tickets are refused by the database. Games already running finish normally. Solo play, bots, friends and quizzes keep working. ${m.on ? "<b>It is on now.</b>" : "It is off."}</p>
-    ${owner ? `<label class="fld">Message to players (optional)<input id="mmsg" maxlength="200" value="${esc(m.message || "")}" placeholder="Back in about 20 minutes"></label>
-      <div class="actions" style="justify-content:flex-start"><button class="primary sm${m.on ? "" : " danger"}" id="mtog">${m.on ? "Turn maintenance mode off" : "Turn maintenance mode on"}</button></div>` : `<p class="note">Only owners can change this.</p>`}
+    <label class="fld">Message to players (optional)<input id="mmsg" maxlength="200" value="${esc(m.message || "")}" placeholder="Back in about 20 minutes"></label>
+    <div class="actions" style="justify-content:flex-start"><button class="primary sm${m.on ? "" : " danger"}" id="mtog">${m.on ? "Turn maintenance mode off" : "Turn maintenance mode on"}</button></div>
     <div class="fhead">Feature switches</div>
     <p class="note" style="margin:0 0 8px">Turn features off without updating the site. The database refuses the matching actions while a feature is off. Games already running finish normally.</p>
-    ${FEATURES.map(([k, t]) => `<label class="chk" style="margin:0 0 8px"><input type="checkbox" data-ft="${k}"${featOn(k) ? " checked" : ""}${owner ? "" : " disabled"}> ${esc(t)}</label>`).join("")}
-    ${owner ? `<div class="actions" style="justify-content:flex-start"><button class="primary sm" id="fsave">Save feature switches</button></div>` : `<p class="note">Only owners can change these.</p>`}
+    ${FEATURES.map(([k, t]) => `<label class="chk" style="margin:0 0 8px"><input type="checkbox" data-ft="${k}"${featOn(k) ? " checked" : ""}> ${esc(t)}</label>`).join("")}
+    <div class="actions" style="justify-content:flex-start"><button class="primary sm" id="fsave">Save feature switches</button></div>
     <div class="err" id="amsg2" role="alert"></div>
     <p class="note">Players pick up changes when they open or refresh the site, within about a minute.</p>`;
   const msg = (id, t, ok) => { const e = $(id); if(e){ e.textContent = t || ""; e.style.color = ok ? "var(--good)" : ""; } };
@@ -4538,14 +4531,13 @@ async function tabAdmins(box, sub, live){
   const rows = docs.map(d => { const x = d.data(); return {uid:d.id, name:String(x.name || ""), role:x.role === undefined ? "owner" : x.role, legacy:x.role === undefined, since:tms(x.addedMs || x.createdMs || x.since)}; })
     .sort((a, b) => (a.role === "owner" ? 0 : 1) - (b.role === "owner" ? 0 : 1) || a.name.localeCompare(b.name));
   box.innerHTML = `
-    <p class="sub" style="margin:0 0 12px">Everyone with admin access. Roles: <b>Owner</b> can do everything. <b>Moderator</b> handles quizzes, reports, players and announcements. <b>Editor</b> manages questions.</p>
-    ${rows.map(r => `<div class="arow"><div class="nm">${esc(r.name || "(no name field)")}${r.uid === session.uid ? " (you)" : ""}<span class="sub2">${ROLES[r.role] ? `<span class="badge ${r.role === "owner" ? "live" : "draft"}">${ROLES[r.role]}</span>` : `<span class="badge retired">Unknown role “${esc(r.role)}”: no access</span>`}${r.legacy ? " · no role field, so treated as owner" : ""}${r.since ? " · added " + new Date(r.since).toLocaleDateString() : ""} · <code>${esc(r.uid)}</code></span></div></div>`).join("")}
-    <div class="fhead">Adding or removing an administrator</div>
+    <p class="sub" style="margin:0 0 12px">Accounts listed in <code>admins</code>. <b>Owners</b> can do everything. Everyone else is a <b>player</b> and can only play.</p>
+    ${rows.map(r => `<div class="arow"><div class="nm">${esc(r.name || "(no name field)")}${r.uid === session.uid ? " (you)" : ""}<span class="sub2">${r.role === "owner" ? `<span class="badge live">Owner</span>` : `<span class="badge retired">No admin access</span> the role “${esc(r.role)}” isn't used any more`}${r.legacy ? " · no role field, so treated as owner" : ""}${r.since ? " · added " + new Date(r.since).toLocaleDateString() : ""} · <code>${esc(r.uid)}</code></span></div></div>`).join("")}
+    <div class="fhead">Adding or removing an owner</div>
     <p class="note">This is done by hand in the Firebase console, never from the site, so nobody can promote themselves. The database refuses every write to <code>admins</code>.</p>
     <ol class="note" style="padding-left:20px;line-height:1.6">
-      <li><b>Add:</b> Firestore Database → Data → <code>admins</code> → Add document. Document ID = the person's User UID (Authentication → Users). Add a string field <code>role</code> set to <code>owner</code>, <code>moderator</code> or <code>editor</code>, and a string field <code>name</code>.</li>
-      <li><b>Change a role:</b> edit the <code>role</code> field. It applies on their next save or reload.</li>
-      <li><b>Remove:</b> delete their document. Every admin write is checked against it, so their next change is refused straight away, even if their page is still open.</li>
+      <li><b>Add:</b> Firestore Database → Data → <code>admins</code> → Add document. Document ID = the person's User UID (Authentication → Users). Add a string field <code>role</code> set to <code>owner</code>, and a string field <code>name</code>.</li>
+      <li><b>Remove:</b> delete their document, and they are a player again. Every admin change is checked against it, so their next one is refused straight away, even if their page is still open.</li>
     </ol>`;
 }
 
@@ -4578,7 +4570,7 @@ async function tabLog(box, sub, live){
     const rows = f.rows.filter(r => (!f.type || String(r.action).startsWith(f.type + ".")) && (!q || qNorm([r.adminName, r.action, r.target, r.detail].join(" ")).includes(q)));
     $("lcount").textContent = `${rows.length} of ${f.rows.length} loaded${f.done ? " (all entries)" : ""}.`;
     list.innerHTML = rows.map(r => `<div class="arow" style="align-items:flex-start"><div class="nm" style="white-space:normal"><b>${esc(r.action)}</b> <span class="note">${esc(r.target)}</span>
-      <span class="sub2" style="white-space:normal">${esc(r.detail || "")}</span><span class="sub2">${r.ts ? new Date(tms(r.ts)).toLocaleString() : "just now"} · ${esc(r.adminName || "")} (${esc(ROLES[r.role] || r.role || "")})</span></div></div>`).join("")
+      <span class="sub2" style="white-space:normal">${esc(r.detail || "")}</span><span class="sub2">${r.ts ? new Date(tms(r.ts)).toLocaleString() : "just now"} · ${esc(r.adminName || "")} (${esc(r.role === "owner" ? "Owner" : r.role || "")})</span></div></div>`).join("")
       || `<p class="note" style="margin:8px 0 0">${f.loading ? "Loading…" : "No entries."}</p>`;
     $("lmore").innerHTML = f.done ? "" : `<button class="ghost" id="lmoreb" style="margin-top:10px;width:100%">Load more</button>`;
     const mb = $("lmoreb"); if(mb) mb.onclick = () => load(false);
@@ -4590,36 +4582,31 @@ async function tabLog(box, sub, live){
 
 /* ---------------- Administration: overview and dashboard ---------------- */
 async function tabOverview(box, sub, live){
-  const cap = {owner:["Everything below, including maintenance mode and feature switches"], moderator:["Quizzes: review, hide, feature, delete", "Reports, warnings, private notes", "Player search, details, publishing restrictions, leaderboard hiding", "Announcements, administrator list, activity log"], editor:["Question bank: add, edit, import, backups, fields, built-in questions, undo", "Question reports"]}[ADM.role] || [];
   box.innerHTML = `
-    <p class="sub" style="margin:0 0 12px">You are signed in as <b>${esc(session.name)}</b> with the <b>${ROLES[ADM.role]}</b> role.</p>
+    <p class="sub" style="margin:0 0 12px">You are signed in as <b>${esc(session.name)}</b>, an <b>owner</b>.</p>
     <div class="pgrid" id="ovg"></div>
     <div class="fhead">What you can do</div>
-    <ul class="note" style="padding-left:20px;line-height:1.6;margin:0">${cap.map(c => `<li>${esc(c)}</li>`).join("")}</ul>
+    <p class="note" style="margin:0">Everything: the question bank, community quizzes, players, reports, announcements, maintenance mode, feature switches, the owner list and the activity log. Players can only play.</p>
     <div id="ovx"></div>`;
   const stat = (b, s, go) => `<div class="stat"${go ? ` data-go="${go}" style="cursor:pointer"` : ""}><b>${b}</b><span>${s}</span></div>`;
   const g = $("ovg");
   const cards = [];
-  if(ACAN.bank()){ await qbLoad(true); const liveN = QB.qs.filter(x => x.status === "live").length;
-    cards.push(stat(QUESTIONS.length, `Questions in games (${liveN} added)`, "bank")); }
+  await qbLoad(true);
+  const liveN = QB.qs.filter(x => x.status === "live").length;
+  cards.push(stat(QUESTIONS.length, `Questions in games (${liveN} added)`, "bank"));
   cards.push(stat(maintOn() ? "On" : "Off", "Maintenance mode", "site"), stat(FEATURES.filter(([k]) => !featOn(k)).length, "Features switched off", "site"));
   g.innerHTML = cards.join("");
   g.querySelectorAll("[data-go]").forEach(c => c.onclick = () => showAdmin(c.dataset.go));
-  if(ACAN.reports()){
-    try{
-      const q = ADM.role === "editor" ? fcol("reports").where("kind", "==", "question").limit(100) : fcol("reports").orderBy("createdAt", "desc").limit(100);
-      const s = await q.get(); if(!live()) return;
-      const open = s.docs.filter(d => d.data().status === "open").length;
-      g.insertAdjacentHTML("beforeend", stat(open + (s.size >= 100 ? "+" : ""), "Open reports", "reports"));
-      g.lastElementChild.onclick = () => showAdmin("reports");
-    }catch(ex){ console.warn("overview reports", ex); }
-  }
-  if(ACAN.mod()){
-    try{
+  try{
+    const s = await fcol("reports").orderBy("createdAt", "desc").limit(100).get(); if(!live()) return;
+    const open = s.docs.filter(d => d.data().status === "open").length;
+    g.insertAdjacentHTML("beforeend", stat(open + (s.size >= 100 ? "+" : ""), "Open reports", "reports"));
+    g.lastElementChild.onclick = () => showAdmin("reports");
+  }catch(ex){ console.warn("overview reports", ex); }
+  try{
       const s = await fcol("adminLog").orderBy("ts", "desc").limit(5).get(); if(!live()) return;
       $("ovx").innerHTML = `<div class="fhead">Recent activity</div>` + (s.docs.map(d => { const r = d.data(); return `<div class="arow"><div class="nm" style="white-space:normal"><b>${esc(r.action)}</b> ${esc(r.detail || "")}<span class="sub2">${r.ts ? ago(tms(r.ts)) : "just now"} · ${esc(r.adminName || "")}</span></div></div>`; }).join("") || `<p class="note">Nothing yet.</p>`);
-    }catch(ex){ console.warn("overview log", ex); }
-  }
+  }catch(ex){ console.warn("overview log", ex); }
 }
 
 let AS = {tab:"overview", tok:0,
@@ -4627,16 +4614,14 @@ let AS = {tab:"overview", tok:0,
   qz:{find:"", show:"all", sort:"new", rows:[], cursor:null, done:false, loading:false},
   rp:{st:"open", kind:"all", reason:"", rows:[], cursor:null, done:false, loading:false},
   pl:{q:"", res:null}, lg:{find:"", type:"", rows:[], cursor:null, done:false, loading:false}, pmsg:""};
-const ATABS = [["overview", "Overview", () => true, tabOverview], ["bank", "Question bank", () => ACAN.bank(), tabBank], ["quizzes", "Community quizzes", () => ACAN.mod(), tabQuizzes],
-  ["players", "Players", () => ACAN.mod(), tabPlayers], ["reports", "Reports", () => ACAN.reports(), tabReports], ["site", "Site", () => ACAN.mod(), tabSite],
-  ["admins", "Administrators", () => ACAN.mod(), tabAdmins], ["log", "Activity log", () => ACAN.mod(), tabLog]];
+const ATABS = [["overview", "Overview", tabOverview], ["bank", "Question bank", tabBank], ["quizzes", "Community quizzes", tabQuizzes], ["players", "Players", tabPlayers],
+  ["reports", "Reports", tabReports], ["site", "Site", tabSite], ["admins", "Owners", tabAdmins], ["log", "Activity log", tabLog]];
 
 async function showAdmin(tab, sub, msg){
   if(!friendsOn()) return showDash();
   clearTimers(); D = null; updateChip();
-  const role = await adminCheck(); if(!role) return showDash();
-  const tabs = ATABS.filter(t => t[2]());
-  const cur = tabs.find(t => t[0] === (tab || "overview")) || tabs[0];
+  if(!(await adminCheck())) return showDash();   // players have no admin screens
+  const cur = ATABS.find(t => t[0] === (tab || "overview")) || ATABS[0];
   AS.tab = cur[0];
   const tok = ++AS.tok;
   if(msg) sub = Object.assign({}, sub || {}, {msg});
@@ -4645,13 +4630,13 @@ async function showAdmin(tab, sub, msg){
     <section class="panel adm">
       <button class="linkbtn back" id="adash" style="margin:0 0 8px">← Dashboard</button>
       <h1 style="margin:0 0 4px">Admin privileges</h1>
-      <p class="note" style="margin:0 0 14px">${ROLES[role]} · every change is recorded in the activity log</p>
+      <p class="note" style="margin:0 0 14px">Owner · every change is recorded in the activity log</p>
       <nav class="anav" id="anav" aria-label="Admin privileges sections"></nav>
       <div id="abody"></div>
     </section>`;
     $("adash").onclick = showDash;
   }
-  $("anav").innerHTML = tabs.map(t => `<button class="tab" role="tab" data-t="${t[0]}" aria-selected="${t[0] === cur[0]}">${t[1]}</button>`).join("");
+  $("anav").innerHTML = ATABS.map(t => `<button class="tab" role="tab" data-t="${t[0]}" aria-selected="${t[0] === cur[0]}">${t[1]}</button>`).join("");
   $("anav").querySelectorAll("[data-t]").forEach(b => b.onclick = () => {
     Object.assign(AS.qz, {rows:[], cursor:null, done:false}); Object.assign(AS.rp, {rows:[], cursor:null, done:false}); AS.pl.res = null;   // reload lists when opening a tab
     showAdmin(b.dataset.t);
@@ -4660,7 +4645,7 @@ async function showAdmin(tab, sub, msg){
   box.oninput = box.onchange = null;
   box.innerHTML = '<p class="note">Loading…</p>';
   const lv = () => AS.tok === tok && box.isConnected;
-  try{ await cur[3](box, sub || null, lv); }catch(ex){ console.error(ex); if(lv()) box.innerHTML = `<div class="err">${esc(admErr(ex))}</div>`; }
+  try{ await cur[2](box, sub || null, lv); }catch(ex){ console.error(ex); if(lv()) box.innerHTML = `<div class="err">${esc(admErr(ex))}</div>`; }
   if(sub && sub.msg && lv() && cur[0] !== "bank"){ const n = document.createElement("p"); n.className = "note"; n.style.color = "var(--good)"; n.setAttribute("role", "status"); n.textContent = sub.msg; box.prepend(n); }
 }
 
@@ -4700,7 +4685,7 @@ function dashExtras(){
   if(CLOUD && fb && session && session.uid){ cfgLoad().then(() => { if(document.querySelector(".dash")) draw(); }); showWarnings(); }
 }
 
-// A warning from a moderator, shown once until the player confirms they have read it.
+// A warning from an owner, shown once until the player confirms they have read it.
 let WARN_T = 0;
 async function showWarnings(){
   if(!(CLOUD && fb && session && session.uid) || Date.now() - WARN_T < 60000) return;
@@ -4727,13 +4712,13 @@ async function reportDialog(o){
   if(!friendsOn()) return;
   const ref = fcol("reports").doc(session.uid + "_" + o.kind + "_" + o.targetId);
   try{ if((await ref.get()).exists){ showToast("You already reported this. Thank you.", [], 4000); return; } }catch(e){ /* the rules answer again when sending */ }
-  const r = await admAsk({title:o.kind === "quiz" ? "Report this quiz" : "Report this question", body:"A moderator will take a look. Please only report real problems.",
+  const r = await admAsk({title:o.kind === "quiz" ? "Report this quiz" : "Report this question", body:"The Quizerion team will take a look. Please only report real problems.",
     ok:"Send report", select:{label:"What's wrong?", value:o.reasons[0][0], options:o.reasons}, field:{label:"Details (optional)", long:true, max:300}});
   if(!r) return;
   try{
     await ref.set({kind:o.kind, targetId:o.targetId, targetTitle:String(o.targetTitle || "").slice(0, 120), detail:String(o.detail || "").slice(0, 400), reason:r.sel, note:r.text,
       reporterUid:session.uid, reporterName:session.name, status:"open", createdAt:SVTS()});
-    showToast("Thanks. A moderator will take a look.", [], 5000);
+    showToast("Thanks. The Quizerion team will take a look.", [], 5000);
   }catch(e){ console.error("report", e); showToast(e && e.code === "permission-denied" ? "Couldn’t send the report. You may already have reported this." : "Couldn’t send the report. Try again.", [], 5000); }
 }
 function reportQuestionOnScreen(){
@@ -4793,7 +4778,7 @@ async function loadQuizzes(force){
       const next = {};
       pop.docs.concat(fresh.docs, feat.docs).forEach(d => { const z = normQuiz(d.id, d.data()); if(z) next[d.id] = z; });
       Object.keys(CQ).forEach(id => { if(CQ[id].creatorUid === (session && session.uid) && !next[id]) next[id] = CQ[id]; });
-      Object.keys(next).forEach(id => { if(next[id].hidden && next[id].creatorUid !== (session && session.uid)) delete next[id]; });   // hidden by a moderator
+      Object.keys(next).forEach(id => { if(next[id].hidden && next[id].creatorUid !== (session && session.uid)) delete next[id]; });   // hidden by an owner
       CQ = next; CQ_T = Date.now();
     }catch(e){ console.error("quizzes", e); }
     CQ_P = null;
@@ -4957,7 +4942,7 @@ async function showQuizHub(msg){
   const draw = () => {
     const m = $("qmine"), a = $("qall"); if(!m || !a) return;
     const zs = Object.values(CQ), mineZ = mine.map(id => CQ[id]).filter(Boolean).sort((x,y) => y.createdMs - x.createdMs);
-    m.innerHTML = mineZ.length ? mineZ.map(z => `<div class="frow"><span class="nm">${esc(z.title)}<span class="sub2">${z.hidden ? "Hidden by a moderator, so only you can see it. " : ""}${z.plays} play${z.plays === 1 ? "" : "s"} by ${z.players} player${z.players === 1 ? "" : "s"}</span></span><button class="ghost sm" data-st="${esc(z.id)}">Details</button>${z.hidden ? "" : `<button class="ghost sm" data-del="${esc(z.id)}">Delete</button>`}</div>`).join("")
+    m.innerHTML = mineZ.length ? mineZ.map(z => `<div class="frow"><span class="nm">${esc(z.title)}<span class="sub2">${z.hidden ? "Hidden by the Quizerion team, so only you can see it. " : ""}${z.plays} play${z.plays === 1 ? "" : "s"} by ${z.players} player${z.players === 1 ? "" : "s"}</span></span><button class="ghost sm" data-st="${esc(z.id)}">Details</button>${z.hidden ? "" : `<button class="ghost sm" data-del="${esc(z.id)}">Delete</button>`}</div>`).join("")
       : `<p class="note" style="margin:8px 0 0">You haven't released a quiz yet.</p>`;
     const others = zs.filter(z => z.creatorUid !== session.uid && !z.hidden).sort((x,y) => (y.featured ? 1 : 0) - (x.featured ? 1 : 0) || y.plays - x.plays);
     a.innerHTML = others.length ? others.map(z => `<div class="frow"><span class="nm">${z.featured ? "★ " : ""}${esc(z.title)}<span class="sub2">${z.featured ? "Featured. " : ""}by ${esc(z.creatorName)}, ${z.plays} play${z.plays === 1 ? "" : "s"}${z.desc ? ". " + esc(z.desc) : ""}</span></span><button class="primary sm" data-pl="${esc(z.id)}">Play</button><button class="ghost sm" data-rp="${esc(z.id)}" aria-label="Report this quiz">Report</button></div>`).join("")
